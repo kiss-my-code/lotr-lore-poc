@@ -1,0 +1,10 @@
+name: lotr-releaser
+config:
+  type: cloud
+  packages:
+    type: packages
+    apt: [gh, jq]
+  networking:
+    type: limited
+    allow_package_managers: true
+    allowed_hosts: [api.atlassian.com, api.github.com, github.com, api.datadoghq.com, api.expo.dev, expo.dev, storage.googleapis.com]

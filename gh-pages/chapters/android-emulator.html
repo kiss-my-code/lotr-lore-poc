@@ -1,0 +1,90 @@
+<section>
+<h2 id="why-optional">Why this is optional</h2>
+<p class="gist">This is optional: the flow never needs the app on your machine.</p>
+<details class="scroll"><summary>More</summary>
+<p>Use it only to tap through a screen yourself. For the agents' screenshots and videos, see <a href="flow-reference.html#device-proof">device proof</a>.</p>
+<p>Tested on a Mac with Apple Silicon. Use the EAS development build: Expo Go lacks Datadog's native code.</p>
+</details>
+</section>
+
+<section>
+<h2 id="other-devices">Other devices</h2>
+<p class="gist">iPhone and cloud simulator steps are not tested yet.</p>
+<details class="scroll"><summary>More</summary>
+<ul class="untested">
+<li>iPhone: needs a team API key, the distribution certificate and the Team ID.</li>
+<li>Expo cloud simulator by hand: only the agents have run it.</li>
+</ul>
+</details>
+</section>
+
+<section>
+<h2 id="dont-open-localhost">Don't open localhost:8081</h2>
+<p class="gist">Look at the emulator, not at a browser.</p>
+<details class="scroll"><summary>More</summary>
+<p>Opening <code>http://localhost:8081</code> builds the web version of the app. It crashes when Datadog starts, and stops Metro too.</p>
+</details>
+</section>
+
+<section class="your-turn" aria-labelledby="your-turn">
+<h2 id="your-turn">Your turn</h2>
+<h3>Once</h3>
+<ol class="steps">
+<li data-where="terminal">
+<p class="do">Install Android Studio, then run its setup wizard.</p>
+<pre class="shell"><code>brew install --cask android-studio</code></pre>
+<details class="scroll"><summary>More</summary>
+<p>Keep the default options. The wizard installs the Android SDK, the emulator and <code>adb</code>.</p>
+</details>
+</li>
+<li data-where="browser">
+<p class="do">Create and start an emulator in Android Studio.</p>
+<ul class="values"><li>Device Manager, "+"</li><li><strong>arm64</strong> image</li></ul>
+<details class="scroll"><summary>More</summary>
+<p>The <strong>arm64</strong> image is for Apple Silicon. Android 9 (API 28) works.</p>
+</details>
+</li>
+<li data-where="editor"><p class="do">Add to <code>~/.zshrc</code>, then open a new terminal:</p>
+<pre class="shell"><code>export ANDROID_HOME=$HOME/Library/Android/sdk
+export PATH=$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools</code></pre></li>
+<li data-where="terminal"><p class="do">Install the latest development build:</p>
+<pre class="shell"><code>cd ~/dev/lotr-lore-poc
+nvm use 24
+npm ci
+npx eas-cli@latest build:run --platform android --profile development --latest</code></pre>
+<details class="scroll"><summary>More</summary>
+<p>The emulator must be running.</p>
+</details></li>
+</ol>
+<h3>Each time you work</h3>
+<ol class="steps">
+<li data-where="terminal">
+<p class="do">Start Metro, then press <kbd>a</kbd>. Keep it open.</p>
+<pre class="shell"><code>cd ~/dev/lotr-lore-poc
+nvm use 24
+EXPO_PUBLIC_FLAG_OVERRIDES='{"middle-earth-theme": true}' npx expo start --clear</code></pre>
+<details class="scroll"><summary>More</summary>
+<p><code>EXPO_PUBLIC_FLAG_OVERRIDES</code> turns on the flags you want to see. To change them, restart Metro.</p>
+</details>
+</li>
+<li data-where="terminal"><p class="do">In a second terminal, check for changes:</p>
+<pre class="shell"><code>cd ~/dev/lotr-lore-poc
+nvm use 24
+git switch main
+git pull
+git diff --name-only ORIG_HEAD HEAD -- package-lock.json package.json app.json</code></pre></li>
+<li data-where="terminal"><p class="do">No output? Press <kbd>r</kbd> in Metro.</p></li>
+<li data-where="terminal"><p class="do">Packages changed? Stop Metro, then install:</p>
+<pre class="shell"><code>npm ci</code></pre>
+<details class="scroll"><summary>More</summary>
+<p>For <code>package-lock.json</code> or <code>package.json</code>. Stop Metro with <kbd>Ctrl</kbd>+<kbd>C</kbd>, and start it again after.</p>
+</details></li>
+<li data-where="terminal"><p class="do">Native change? Stop Metro, then reinstall:</p>
+<pre class="shell"><code>npm ci
+npx eas-cli@latest build:run --platform android --profile development --latest</code></pre>
+<details class="scroll"><summary>More</summary>
+<p>A native change is a changed native library or <code>app.json</code> plugin. If EAS has no newer development build, build one (about 15 minutes), then run <code>build:run</code> again:</p>
+<pre class="shell"><code>npx eas-cli@latest build --profile development --platform android</code></pre>
+</details></li>
+</ol>
+</section>

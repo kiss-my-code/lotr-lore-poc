@@ -1,0 +1,7 @@
+name: lotr-coach
+config:
+  type: cloud
+  networking:
+    type: limited
+    allow_package_managers: true
+    allowed_hosts: [api.atlassian.com]

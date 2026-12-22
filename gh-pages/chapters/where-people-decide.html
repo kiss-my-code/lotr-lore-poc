@@ -1,0 +1,45 @@
+<section>
+<h2 id="three-calls">Three calls per change</h2>
+<p class="gist">People decide at most three times per change.</p>
+<details class="scroll"><summary>More</summary>
+<p>In the POC, the Assigned Engineer makes all three calls, and owns the result.</p>
+<ul>
+<li>Scope and plan.</li>
+<li>Review and merge of every PR. A PR written by a person needs another code owner.</li>
+<li>Go for release. In a real app: the Product Owner or CS.</li>
+</ul>
+</details>
+</section>
+
+<section>
+<h2 id="limits">Limits that hold whatever an agent reads</h2>
+<p class="gist">Text an agent reads can hide instructions, so each agent is limited.</p>
+<details class="scroll"><summary>More</summary>
+<p>Tickets, comments, web pages and device screens can hide instructions. A system prompt cannot stop that.</p>
+<ul>
+<li>No agent can merge a PR: GitHub lets only the code owners merge into <code>main</code>.</li>
+<li>The Releaser cannot edit files.</li>
+<li>No web search. The Builder can only read the Expo, Datadog, React Native and OpenFeature docs.</li>
+</ul>
+</details>
+</section>
+
+<section>
+<h2 id="cost">Cost has limits too</h2>
+<p class="gist">Each session and the whole workspace have a spending limit.</p>
+</section>
+
+<section>
+<h2 id="always-reviewed">What a person always reads closely</h2>
+<p class="gist">These changes are always rated high risk, so the flow stops until a person decides.</p>
+<details class="scroll"><summary>More</summary>
+<ul>
+<li>Hotfixes, reverts and data migrations.</li>
+<li>Login and billing.</li>
+<li>Agent setup (<code>agentic-flow/</code>) and PR gate rules.</li>
+<li>New packages.</li>
+</ul>
+</details>
+</section>
+
+<p class="read-more">Read more: <a href="flow-reference.html#agents">agents and models</a>, <a href="flow-reference.html#budgets">budgets</a> and <a href="flow-reference.html#credentials">credentials and vaults</a> in the Flow reference.</p>

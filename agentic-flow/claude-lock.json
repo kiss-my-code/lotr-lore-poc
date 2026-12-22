@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "origin": {
+    "base_url": "https://api.anthropic.com",
+    "organization_id": "141c22e1-e33c-40bb-bf8c-e52b53eefaff",
+    "workspace_id": "wrkspc_01XPc5bkTgY2ypdHJR6fU7NA"
+  },
+  "resources": {
+    "./agents/adversarial-qa.md": {
+      "kind": "agent",
+      "id": "agent_016KhfWYaMKM58eULQANJZbZ",
+      "version": "12",
+      "hash": "57565ff2b93d91b6c818bf6540379393",
+      "remote_hash": "9887f6fd5fe49ed02ae157f3e0f4fe7f",
+      "stamp": "12"
+    },
+    "./agents/build-lead.md": {
+      "kind": "agent",
+      "id": "agent_015LQTRBHcnqJ5G97rRDU9id",
+      "version": "22",
+      "hash": "7b089c0f5cdf79cc53ace4792e5c7322",
+      "remote_hash": "fcc0dc36e249562f5b414be03beca827",
+      "stamp": "22"
+    },
+    "./agents/builder.md": {
+      "kind": "agent",
+      "id": "agent_0137VEi6sVwDwtrJ6CCDUj63",
+      "version": "2",
+      "hash": "338da6c3785c68f673b1bc546d1dec9c",
+      "remote_hash": "994f797700592267404e9015991b64f1",
+      "stamp": "2"
+    },
+    "./agents/coach.md": {
+      "kind": "agent",
+      "id": "agent_01UBPeoVpq4kMupBMn1UbD17",
+      "version": "14",
+      "hash": "b60077630caad8e8cae8821829e9ae30",
+      "remote_hash": "2cc6fa3b95eda929afd1c2fe83ba2b21",
+      "stamp": "14"
+    },
+    "./agents/dispatcher.md": {
+      "kind": "agent",
+      "id": "agent_011G4DnZnoiV27bPHpq7NJR1",
+      "version": "2",
+      "hash": "d072bb67336a5b88bd2e30a76d4be082",
+      "remote_hash": "d4dd546b7faac098af6ef4f8018597ed",
+      "stamp": "2"
+    },
+    "./agents/releaser.md": {
+      "kind": "agent",
+      "id": "agent_0146nSp6hfaVfUVCfTBk14RS",
+      "version": "16",
+      "hash": "2bfc3b9ef3d879d01f56a1abde4a84af",
+      "remote_hash": "93a32784f0ac2f6ad5306a4b64ed323a",
+      "stamp": "16"
+    },
+    "./agents/reviewer.md": {
+      "kind": "agent",
+      "id": "agent_01Y8aVBG8eCDzk6gi1JoSV9m",
+      "version": "2",
+      "hash": "e1eb649eb6d3b2cc79a12f38e441dfb8",
+      "remote_hash": "c69ef71b1431c32407034a16f3ecedc2",
+      "stamp": "2"
+    },
+    "./agents/risk-classifier.md": {
+      "kind": "agent",
+      "id": "agent_01VufGUBiqSjYYEFFT6WWLBG",
+      "version": "8",
+      "hash": "4121ac6598bb4af816be7f3e394e4e85",
+      "remote_hash": "257a6d36c4761723915df7dff08a1348",
+      "stamp": "8"
+    },
+    "./deployments/dispatcher.yaml": {
+      "kind": "deployment",
+      "id": "depl_014UGeb1ZKcSTfedVPanLWoK",
+      "hash": "e0cc11e169bfcaaeaf3d399d89423e39",
+      "remote_hash": "e0cc11e169bfcaaeaf3d399d89423e39",
+      "stamp": "2026-12-05T00:54:15.472565Z"
+    },
+    "./environments/build.yaml": {
+      "kind": "environment",
+      "id": "env_01KWnLTveHYq7uhozrrSQT9R",
+      "hash": "765aca4d31c4f95be75653993f252b50",
+      "remote_hash": "195963549714a18de5741cb6eb13f532",
+      "stamp": "2026-12-04T19:42:14.282993Z"
+    },
+    "./environments/coach.yaml": {
+      "kind": "environment",
+      "id": "env_017j4FLX86F8zMDY7rxayo5z",
+      "hash": "7692cc7ec095222c7b3815d89728bb5b",
+      "remote_hash": "0be22a4e07b49427f0dd9ac4ed3df3c9",
+      "stamp": "2026-12-04T19:37:47.151839Z"
+    },
+    "./environments/dispatcher.yaml": {
+      "kind": "environment",
+      "id": "env_019ee78YXCjSMXg2je3L71Z6",
+      "hash": "d7c5b70049cb443a360d32ad8d39aaa9",
+      "remote_hash": "5fbe6ab9a078719c863ce2ce5b4246e6",
+      "stamp": "2026-12-05T00:23:42.497273Z"
+    },
+    "./environments/releaser.yaml": {
+      "kind": "environment",
+      "id": "env_01NYWhGBAfNCyQKqdeQyYCDX",
+      "hash": "199203ef5c57247c2ca7c317eae604fa",
+      "remote_hash": "435c7d605d2f1f63637cb2b8d7c4cf8c",
+      "stamp": "2026-12-05T17:45:44.456642Z"
+    },
+    "./skills/datadog-flags-lotr": {
+      "kind": "skill",
+      "id": "skill_01Bn6ppAqyqiYKJWS8KBK7DC",
+      "version": "skver_01TKm5HVTmFqNotM6cX5Hi2m",
+      "hash": "3931168296a32935b6c1095a65ad78e2",
+      "stamp": "skver_01TKm5HVTmFqNotM6cX5Hi2m"
+    },
+    "./skills/device-proof": {
+      "kind": "skill",
+      "id": "skill_01BFHpLAR5PnF3tZyCLiLGBH",
+      "version": "skver_01YYbTJKaTxvwU9GYkngXkjP",
+      "hash": "7693945c6905a6f4b5e9caa25cf18417",
+      "stamp": "skver_01YYbTJKaTxvwU9GYkngXkjP"
+    },
+    "./skills/eas-simulator": {
+      "kind": "skill",
+      "id": "skill_012FuGB1SufD8wxqPmNzgebZ",
+      "version": "skver_01VNfxKysDvQhcHg5tMx9Gcf",
+      "hash": "ad50be5563965f135193643247b063e2",
+      "stamp": "skver_01VNfxKysDvQhcHg5tMx9Gcf"
+    },
+    "./skills/github-lotr": {
+      "kind": "skill",
+      "id": "skill_01EPTwK2PzSZwUhWbDQrNkXJ",
+      "version": "skver_013Rtr7Di5pa94yrBEBpgHtj",
+      "hash": "311798bbfdbf51e24cdeb6fa877db470",
+      "stamp": "skver_013Rtr7Di5pa94yrBEBpgHtj"
+    },
+    "./skills/jira-lotr": {
+      "kind": "skill",
+      "id": "skill_01QUweQZE8bUz5hdHQYxzpk8",
+      "version": "skver_01HsjsUjPnqcvcn8KF1YVsav",
+      "hash": "5791fadec9115311e686f15d31aa7298",
+      "stamp": "skver_01HsjsUjPnqcvcn8KF1YVsav"
+    },
+    "./vaults/build.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChhC8uRc1ErtZK3KPeVsk",
+      "hash": "54221c8a7430147946af1294508202f6",
+      "remote_hash": "54221c8a7430147946af1294508202f6",
+      "stamp": "2026-12-04T18:54:08.899847Z"
+    },
+    "./vaults/coach.yaml": {
+      "kind": "vault",
+      "id": "vlt_011Chh7QqZZY9P4JGBYhgNPq",
+      "hash": "3546d74aa6943c56d49846a4da681092",
+      "remote_hash": "3546d74aa6943c56d49846a4da681092",
+      "stamp": "2026-12-04T17:52:10.942994Z"
+    },
+    "./vaults/dispatcher.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChhCaSw8WMwky1h1vqR7f",
+      "hash": "ad64c58b53935890c14fc57987409edc",
+      "remote_hash": "ad64c58b53935890c14fc57987409edc",
+      "stamp": "2026-12-04T18:59:55.417704Z"
+    },
+    "./vaults/releaser.yaml": {
+      "kind": "vault",
+      "id": "vlt_011ChhNDWAgM5tXkzmcL5w81",
+      "hash": "4634d822f48ec376ce31af9b77b5e915",
+      "remote_hash": "4634d822f48ec376ce31af9b77b5e915",
+      "stamp": "2026-12-04T21:06:19.504703Z"
+    }
+  }
+}

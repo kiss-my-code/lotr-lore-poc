@@ -1,0 +1,15 @@
+name: lotr-dispatcher
+agent: ../agents/dispatcher.md
+environment_id: ../environments/dispatcher.yaml
+vault_ids: [vlt_011ChhCaSw8WMwky1h1vqR7f]
+schedule: {type: cron, expression: "*/5 * * * *", timezone: America/Halifax}
+budget: {type: limit, max_list_cost: {amount: "25", currency: USD}}
+initial_events:
+  - type: user.message
+    content:
+      - type: text
+        text: |
+          Run the scheduled Dispatcher of the LOTR agentic flow. This is the expected job, every 5 minutes:
+          1. Clone https://github.com/kiss-my-code/lotr-lore-poc.git into /workspace/repo, with the GH_GIT_BASIC vault credential as the git Authorization header. That credential is a token limited to this one repository.
+          2. In /workspace/repo, run `npx --yes tsx agentic-flow/dispatcher/main.ts`. The script reads Jira, GitHub and Managed Agents sessions with the vault credentials, starts the next step sessions, and updates the Flow dashboard issue.
+          Report the script's output.

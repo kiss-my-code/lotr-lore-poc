@@ -1,0 +1,62 @@
+<section>
+<h2 id="the-description-is-the-plan">The description is the whole plan</h2>
+<p class="gist">Put the whole plan in the description, including answers to the Coach.</p>
+</section>
+
+<section>
+<h2 id="work-types">What comes in</h2>
+<p class="gist">Every ticket needs a <code>work-type:*</code> label and <code>announced</code> or <code>silent</code>.</p>
+<details class="scroll"><summary>More</summary>
+<ul>
+<li>Feature: behind a flag, may be announced.</li>
+<li>Bug fix: usually silent.</li>
+<li>Hotfix: always reviewed, rolls back by revert.</li>
+<li>Refactor: silent, no flag, rolls back by revert.</li>
+<li>Dependency update: fast triage (no Renovate or Dependabot yet).</li>
+<li>Data migration: no flag, always reviewed, in backward-compatible steps.</li>
+<li>Spike: ends at Revise plan with a written answer.</li>
+<li>Experiment: names its variants and primary metric. Measure becomes an A/B test.</li>
+<li>Chore: upkeep work, like LOTR-1 (generate the main character data from The One API).</li>
+</ul>
+</details>
+</section>
+
+<section>
+<h2 id="what-the-coach-checks">What the Coach checks</h2>
+<p class="gist">A complete ticket goes straight to Building.</p>
+<details class="scroll"><summary>More</summary>
+<ul>
+<li>Labels: one <code>work-type:*</code> label and <code>announced</code> or <code>silent</code>.</li>
+<li>Goal: what users get.</li>
+<li>Acceptance criteria that a test can check, with every judgment call decided.</li>
+<li>Feature flag (features and experiments): key, type, variants, default (the old behavior) and removal date.</li>
+<li>Metrics that show success, and guardrails (errors, crashes).</li>
+<li>Rollback: turn the flag off, or a revert.</li>
+<li>Proof: the screens the demo shows.</li>
+<li>Dependencies: a Jira "is blocked by" link for each.</li>
+<li>No high-risk work: no new package, no deleted or skipped test, no change to <code>.github/</code>, <code>CODEOWNERS</code> or <code>agentic-flow/</code>, and no hotfix, revert or data migration. If you cannot avoid it, say why in a "High risk" part, and keep that work in its own small PR.</li>
+<li>As few PRs as possible, with exact file paths, names, data and wording. Keep the work a person must review alone and small. Keep everything behind the flag together. Split again only above about 300 changed lines without tests, or one Build session's <a href="flow-reference.html#budgets">budget</a>.</li>
+</ul>
+<p>Copy from LOTR-19 (report every feature flag read to RUM), a complete plan.</p>
+</details>
+</section>
+
+<section class="your-turn" aria-labelledby="your-turn">
+<h2 id="your-turn">Your turn</h2>
+<p>About 5 minutes.</p>
+<ol class="steps">
+<li data-where="browser"><p class="do">Write a ticket with the checklist above.</p></li>
+<li data-where="editor">
+<p class="do">New host or key? Update <code>build.yaml</code> and the Build vault.</p>
+<ul class="values"><li><code>secret_name</code></li><li><code>secret_value: "@./&lt;file&gt;"</code></li><li><code>allowed_hosts: [&lt;host&gt;]</code></li><li><code>injection_location: {header: true}</code></li></ul>
+<pre class="shell"><code>ant beta:vaults:credentials create --vault-id &lt;build vault id&gt;</code></pre>
+<details class="scroll"><summary>More</summary>
+<p>Add the host to <code>agentic-flow/environments/build.yaml</code>, then run <code>ant apply</code>. Add the key as in <code>scripts/add-vault-credentials.sh</code>. Do both before you move the ticket.</p>
+</details>
+</li>
+<li data-where="browser"><p class="do">Move the ticket to "Peer review".</p>
+</li>
+</ol>
+</section>
+
+<p class="read-more">Read more: <a href="flow-reference.html#labels">labels</a>, <a href="flow-reference.html#statuses">Jira statuses</a>, <a href="the-journey.html">There and back again</a>.</p>

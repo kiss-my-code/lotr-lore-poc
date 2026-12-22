@@ -1,0 +1,29 @@
+name: Smoke run
+run_name: ${{ inputs.ticket }} smoke run
+
+on:
+  workflow_dispatch:
+    inputs:
+      ticket:
+        type: string
+        required: true
+        description: The Jira ticket key, such as LOTR-7. The Dispatcher counts the build cost for this ticket.
+
+jobs:
+  build_android:
+    name: Build the Android smoke APK
+    type: build
+    params:
+      platform: android
+      profile: smoke
+      message: ${{ inputs.ticket }} smoke run
+
+  smoke_flows:
+    name: Run the smoke flows
+    needs: [build_android]
+    type: maestro
+    environment: production
+    runs_on: linux-medium-nested-virtualization
+    params:
+      build_id: ${{ needs.build_android.outputs.build_id }}
+      flow_path: ['.maestro/home.yml', '.maestro/flagged-screens.yml']

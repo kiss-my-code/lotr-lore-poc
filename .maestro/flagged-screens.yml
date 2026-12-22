@@ -1,0 +1,32 @@
+appId: com.kissmycode.lotrlorepoc
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'Middle-earth Lore'
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: 'Characters'
+    commands:
+      - tapOn: 'Characters'
+      - tapOn:
+          id: 'character-.*'
+          index: 0
+      - assertVisible:
+          id: 'character-detail'
+      - back
+      - back
+- runFlow:
+    when:
+      visible: 'Books and screen'
+    commands:
+      - tapOn: 'Books and screen'
+      - assertVisible: 'Books'
+      - back
+- runFlow:
+    when:
+      visible: 'Which character are you?'
+    commands:
+      - tapOn: 'Which character are you?'
+      - assertVisible: 'Question 1 of .*'
+      - back

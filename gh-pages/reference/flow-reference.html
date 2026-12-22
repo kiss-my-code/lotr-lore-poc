@@ -1,0 +1,490 @@
+  <h1>Flow reference</h1>
+  <p class="lead">The exact rules of the agentic flow: what the Dispatcher checks, what each agent does, and what it costs. For the overview, read <a href="index.html">the story</a>.</p>
+  <p class="note">People decide in Jira and GitHub, and agents do the rest in Claude Managed Agents. GitHub holds the PRs, PR gates, risk labels and the Flow dashboard issue. Datadog holds the feature flags, the canary rollout and the metrics. Expo gives the EAS dev builds and the Expo Simulators for device proof, and Expo Workflows for the smoke run.</p>
+
+  <h2 id="sequence">1. Sequence</h2>
+  <p class="note">One ticket, from plan to Done. Select a colored step label to see the details.</p>
+  <div class="legend"><span class="person">Person</span><span class="dispatcher">Dispatcher script</span><span class="agent">Agent session</span></div>
+  <div class="diagram" data-diagram="flow"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor AE as Assigned Engineer
+  participant J as Jira
+  participant D as Dispatcher
+  participant C as Coach
+  participant B as Build session
+  participant GH as GitHub
+  participant R as Releaser
+  participant DD as Datadog
+
+  AE->>J: Write the ticket, move to Peer review
+  D->>J: Read tickets, PRs and sessions
+  D->>C: Start the Coach
+  C->>J: Questions, or plan ready
+  D->>J: Move to Building
+  D->>B: Start a Build session
+  B->>GH: PR with tests, demo and risk label
+  alt risk:low or risk:medium
+    AE->>GH: Review, approve and merge
+  else risk:high
+    D->>J: Mark the ticket stuck
+  end
+  D->>R: Start the Feature flag step
+  R->>DD: Create the flag, off
+  B->>J: All PRs of the plan are merged
+  D->>J: Move to Merged
+  D->>R: Start the Merged step
+  R->>J: Flag check, store review, CS brief
+  alt announced
+    AE->>J: Go for release, move to On Production
+  else silent
+    D->>J: Move to On Production
+  end
+  D->>R: Start the gradual release
+  R->>DD: Canary rule, flag on
+  D->>R: Check the rollout, every hour
+  R->>DD: Read guardrails and metrics
+  R->>J: Measure, flag cleanup line
+  D->>J: Move to Done
+  D->>J: Create the flag cleanup task
+  D->>GH: Rewrite the Flow dashboard
+</pre></div>
+  <div class="detail" id="detail-flow" aria-live="polite"><div class="empty">Select a step label in the diagram above.</div></div>
+
+  <h2 id="statuses">2. Jira statuses</h2>
+  <p class="note">The ticket's status is the state of the flow.</p>
+  <ol class="status-flow">
+    <li>To Do</li>
+    <li>Peer review</li>
+    <li>Building</li>
+    <li>Merged</li>
+    <li>On Production</li>
+    <li>Done</li>
+  </ol>
+  <ul>
+    <li><b>To Do</b>: Scope and plan. The Assigned Engineer writes the ticket, then moves it to Peer review.</li>
+    <li><b>Peer review</b>: Revise plan. The Dispatcher moves it to Building when the Coach says the plan is ready.</li>
+    <li><b>Building</b>: Build, Agent review, Prove, Risk classifier, Review and Merge, once per PR of the plan. The Dispatcher moves it to Merged when the Build lead says every PR of the plan is merged.</li>
+    <li><b>Merged</b>: Store review (simulated), with a <a href="#smoke-run">smoke run</a> for an announced ticket, Brief CS and Go for release. The Assigned Engineer moves an announced ticket to On Production. The Dispatcher moves a silent one after the Releaser's Merged step.</li>
+    <li><b>On Production</b>: Gradual release and Measure. The Dispatcher moves it to Done after the Releaser's measure comment.</li>
+    <li><b>Done</b>: Full release. The Dispatcher creates a cleanup task for the flag.</li>
+  </ul>
+  <p>The description is the whole plan. The Coach, the Build lead and the Releaser never take a decision from a comment, because comments are for discussion. The Build lead passes the description word for word to every specialist, never a summary of it.</p>
+
+  <h2 id="dispatcher-rules">3. Dispatcher rules</h2>
+  <p class="note">A scheduled deployment runs every 5 minutes. A tested TypeScript script (<a href="https://github.com/kiss-my-code/lotr-lore-poc/tree/main/agentic-flow/dispatcher"><code>agentic-flow/dispatcher/</code></a>) makes every decision. The scheduled agent only clones the repo and runs it, so a run costs about a tenth of a cent: about $0.30 a day.</p>
+  <p>Each step runs in its own session, one per ticket and per step, in a fresh container. A session ends when its step is done, and the Dispatcher starts the next one on a later run.</p>
+  <p>The script checks each ticket in this order, and takes at most one action per ticket and run.</p>
+  <ol>
+    <li>A ticket with <code>agent-stuck</code> is left alone until a person removes the label.</li>
+    <li>A ticket whose latest agent comment (the Dispatcher's apart) is a <code>[&lt;agent&gt;] Stuck:</code> comment is marked stuck, even while that agent's session still runs. A later comment from a person, or the Dispatcher's own <code>Stuck:</code> comment, ends this rule, so the ticket is never marked twice. Other Dispatcher comments, such as "Moved to", never hide it.</li>
+    <li>A ticket with a running session is left alone, unless the session has run for more than 90 minutes: then it is marked stuck.</li>
+    <li>A session that reached its budget marks the ticket stuck, instead of a new try. A comment from a person resets this, like the try count below.</li>
+    <li>The rule for the ticket's status: see the Dispatcher steps in the <a href="#sequence">sequence</a>.</li>
+    <li>A step that already ran twice without moving the ticket marks it stuck instead of running a third time.
+      Tries count from the latest of: the ticket's creation, the last change to the description, the last comment from a person, and the last merged PR of the ticket.
+      So each PR of a plan gets its own two tries, and a person resets the count by commenting on the ticket (then removing <code>agent-stuck</code>).
+      The hourly rollout check also counts from the Releaser's last comment, because each check comments its progress: only two checks in a row with no new comment mark the ticket stuck.</li>
+  </ol>
+  <p>Two more rules for a ticket in Building:</p>
+  <ul>
+    <li>Blocked tickets: a ticket with a Jira "is blocked by" link to a ticket that is not in Merged, On Production or Done starts no session (no Build, no Feature flag step). The Coach still runs in Peer review. When every blocker is done, the next run goes on by itself. The Flow dashboard shows "waits for LOTR-x (status)" next to the ticket.</li>
+    <li>Merge conflicts: an open, ready PR whose GitHub merge state is <code>dirty</code> starts a Build session to merge <code>main</code> into its branch and resolve the conflicts, whatever its risk label. This comes before the risk and gates rules, and counts as a Build try. <code>unknown</code> is not a conflict. After two tries, the ticket is not marked stuck: the script waits until another PR merges into <code>main</code>, then tries again, so no person has to step in.</li>
+    <li>A red <code>main</code>: the PR gates also run on every push to <code>main</code>. When the last finished run fails, the Flow dashboard asks a person to fix <code>main</code>.</li>
+  </ul>
+  <p>Agents never move a ticket and never add <code>agent-stuck</code>. They only comment, and the script moves the ticket or marks it stuck from their comments, one move per run:</p>
+  <ul>
+    <li>Building to Merged: the Build lead's last comment says "All PRs of the plan are merged", and the ticket has no open PR. This comes before a new Build session.</li>
+    <li>Merged to On Production: a <code>silent</code> ticket, once the Releaser commented "Merged step for". An <code>announced</code> ticket waits for the Assigned Engineer.</li>
+    <li>On Production to Done: the Releaser commented "Measure and Full release". This comes before any rollout check.</li>
+    <li>Why: agents run bash under the <code>auto</code> permission policy, and its classifier sometimes refuses a Jira status move as high risk. It refused the Releaser's move of LOTR-3 to Done, minutes after the same move on LOTR-2 passed. A refused move leaves the ticket in the wrong status. A refused <code>agent-stuck</code> label would let a stopped rollout look like a running one.</li>
+    <li>Each move ends with a comment <code>[Dispatcher] Moved to &lt;status&gt;.</code> The script, the agents and people share one Atlassian account, so the Jira history cannot say who moved a ticket. A status change with no such comment came from a person, which is how Level 1 of the game checks that each move came from the actor the flow names.</li>
+  </ul>
+  <p>Flag cleanup tasks are apart from these rules, so a stuck ticket still gets its task:</p>
+  <ul>
+    <li>For each ticket in On Production, and each ticket in Done from the "Recently done" search, the script reads the Releaser's last line <code>Flag cleanup: &lt;key&gt;, removal date &lt;YYYY-MM-DD&gt;.</code></li>
+    <li>If the ticket has no <code>[Dispatcher] Created flag cleanup task</code> comment yet, it creates the task, then comments <code>[Dispatcher] Created flag cleanup task &lt;new key&gt;: &lt;link&gt;.</code> on the ticket.</li>
+    <li>If Jira refuses the task, the ticket is marked stuck with the Jira error. The script tries again after a person removes <code>agent-stuck</code>.</li>
+    <li>If the "Recently done" search failed, the tickets in Done wait for the next run.</li>
+  </ul>
+  <p>To see what it would do without acting:</p>
+  <pre class="block">npx tsx agentic-flow/dispatcher/main.ts --dry-run</pre>
+
+  <h2 id="labels">4. Labels</h2>
+  <ul>
+    <li>Jira, one per ticket: <code>work-type:feature</code>, <code>work-type:bug-fix</code>, <code>work-type:hotfix</code>, <code>work-type:refactor</code>, <code>work-type:dependency-update</code>, <code>work-type:data-migration</code>, <code>work-type:spike</code>, <code>work-type:experiment</code> or <code>work-type:chore</code>.</li>
+    <li>Jira, one per ticket: <code>announced</code> or <code>silent</code>.</li>
+    <li>Jira <code>agent-stuck</code>: a step failed or ran too long, so the ticket is on the stuck log.</li>
+    <li>GitHub <code>risk:low</code>, <code>risk:medium</code> or <code>risk:high</code>: set by the Risk classifier, never by the Builder.</li>
+  </ul>
+
+  <h2 id="agents">5. Agents and models</h2>
+  <p class="note">Each agent's instructions are in <a href="https://github.com/kiss-my-code/lotr-lore-poc/tree/main/agentic-flow/agents"><code>agentic-flow/agents/</code></a>. No agent checks its own work: the Builder never reviews, tests, proves or rates its own change.</p>
+  <ul>
+    <li><b>Dispatcher</b> (Haiku 5.5): runs the Dispatcher script and reports its output. It never decides, and never edits code.</li>
+    <li><b>Coach</b> (Opus 5.5): checks whether a ticket is ready for an uninterrupted Build session, asks the Assigned Engineer about missing pieces, and splits the work into small PRs. It only comments.</li>
+    <li><b>Build lead</b> (Sonnet 5.5): coordinates the Build session and calls the four agents below in order.</li>
+    <li><b>Builder</b> (Opus 5.5): writes the code, the tests and the analytics events.</li>
+    <li><b>Reviewer</b> (Opus 5.5): reads the diff against the plan and the project rules.</li>
+    <li><b>Adversarial QA</b> (Sonnet 5.5): records the demo on an iOS Expo Simulator, then tries to break the change there with <code>agent-device</code>, in one device session.</li>
+    <li><b>Risk classifier</b> (Sonnet 5.5): rates the risk from the diff and the plan. When it is not sure, it rates the change high.</li>
+    <li><b>Releaser</b> (Sonnet 5.5): runs the release steps, changes Datadog flags and reads the metrics. It never merges a PR. It is the only agent with Datadog write access. It starts the <a href="#smoke-run">smoke run</a> for an announced ticket and waits for it in the same session.</li>
+  </ul>
+  <p>Why these models:</p>
+  <ul>
+    <li>The agents that write or judge code use Opus. The agents whose mistakes are cheap or safe use Sonnet, which costs half as much.</li>
+    <li>The Risk classifier rates a change high when it is not sure, so its mistakes send more PRs to a person, never fewer.</li>
+    <li>The Build lead moved to Sonnet after LOTR-2: it only coordinates, but on Opus it cost $1.10 to $1.55 per PR, as much as the Builder.</li>
+    <li>The Releaser moved to Sonnet after LOTR-6: its steps follow fixed rules, and on Opus each session cost $0.14 to $0.44, about $1.20 per ticket. It no longer merges PRs.</li>
+  </ul>
+  <p>Measured costs:</p>
+  <ul>
+    <li>LOTR-1, all on Opus: the Build session cost $4.78. Builder $1.44, Reviewer $0.97, Adversarial QA $0.87, Build lead $0.86, Risk classifier $0.35, Witness $0.27.</li>
+    <li>LOTR-2 PR 2 (about 400 lines): the Build session cost $5.43. Build lead $1.55, Builder $1.52, Reviewer $0.95, Adversarial QA $0.77, Witness $0.45, Risk classifier $0.11, with 41 minutes of device time for QA and the Witness.</li>
+    <li>After LOTR-2, the Witness was dropped: Adversarial QA records the demo in its own device session, then tries to break the PR, so each visible PR uses one device session instead of two.</li>
+  </ul>
+
+  <h2 id="budgets">6. Budgets</h2>
+  <p class="note">A budget is a hard limit on a session's cost that Managed Agents enforces. At its budget, the session pauses, and the Dispatcher marks the ticket stuck. The cost counts model tokens at list price and session running time ($0.08 per hour).</p>
+  <ul>
+    <li>Dispatcher run: $0.25 (a run costs less than one cent).</li>
+    <li>Coach session: $1.</li>
+    <li>Build session: $6, shared by the Build lead and all its subagents.</li>
+    <li>Releaser session: $1.</li>
+  </ul>
+  <p>The POC target is $30 for the four tickets, with $100 as the hard maximum. A spend limit on the Claude workspace caps everything, whatever the agents do.</p>
+
+  <h2 id="cost-per-ticket">7. Cost per ticket</h2>
+  <p class="note">The Flow dashboard shows the cost of each ticket in six parts, then their total.</p>
+  <pre class="block">Agents $X, GitHub Actions $Y, Expo Simulator $Z (N min), EAS builds $W, Expo Workflows $V, Datadog &lt; $0.01 = $T</pre>
+  <p>It lists the active tickets, and the tickets in Done for 14 days after their last change, in "Recently done". The "Cost" section adds up each part for all listed tickets.</p>
+  <ul>
+    <li><b>Agents</b>: the list cost of every step session whose metadata names the ticket, as Managed Agents reports it (model tokens and session running time).</li>
+    <li><b>GitHub Actions</b>: the jobs of every workflow run on the ticket's PR branches (<code>lotr-&lt;n&gt;/...</code>), each job rounded up to the whole minute as GitHub bills it, re-run attempts included. $0.006 per minute, the price of the standard Linux 2-core runner for a private repository (<a href="https://docs.github.com/en/billing/reference/actions-runner-pricing">GitHub docs</a>).</li>
+    <li><b>Expo Simulator</b>: every finished simulator session whose name has the ticket key, at $0.10 per minute (<a href="https://docs.expo.dev/eas/simulators/reference/usage-and-billing/">Expo docs</a>).</li>
+    <li><b>EAS builds</b>: every finished or failed build (not canceled) whose message has the ticket key, among the app's last 50 builds. $2 per iOS build and $1 per Android build on medium workers (<a href="https://docs.expo.dev/billing/usage-based-pricing/">Expo docs</a>).</li>
+    <li><b>Expo Workflows</b>: every Maestro job that ran, in a workflow run whose <code>ticket</code> input has the ticket key, among the app's last 50 workflow runs. $0.05 per Maestro job, plus $0.018 per minute of the job (<a href="https://expo.dev/pricing">Expo pricing</a>). The smoke run's build job is already in EAS builds.</li>
+    <li><b>Datadog</b>: not measured, always shown as <code>&lt; $0.01</code>, and not added to the total. RUM costs $0.15 per 1,000 sessions, and Feature Flags are free under 1 million flag configuration requests a month, while a demo makes a handful of sessions (<a href="https://www.datadoghq.com/pricing/list/">Datadog pricing</a>).</li>
+  </ul>
+  <h3>How the numbers read</h3>
+  <ul>
+    <li>A key matches only when no digit follows it, so the sessions and builds of LOTR-20 never count for LOTR-2.</li>
+    <li>The total keeps fractional cents, and only the display rounds to two decimals. An amount above zero but under one cent shows as <code>&lt; $0.01</code>.</li>
+    <li>These are list prices. Included allowances make the real bill lower: GitHub's free Actions minutes, and the Expo plan's monthly simulator minutes and build credit.</li>
+  </ul>
+  <h3>When a cost source fails</h3>
+  <ul>
+    <li>A failed read of GitHub Actions, Expo Simulator, EAS builds, Expo Workflows or the Jira "Recently done" search never blocks the flow: the Dispatcher still decides and acts as usual.</li>
+    <li>The part from the failed source shows <code>unavailable</code> instead of an amount, and the total ends with <code>+ unavailable parts</code>. The parts that loaded keep their amounts.</li>
+    <li>When the "Recently done" search fails, that section says so.</li>
+    <li>The "Cost" section names each failed source with a short error, and the run's JSON output lists them too.</li>
+    <li>The Dispatcher does not retry, and never shows a failed part as zero.</li>
+    <li>A failed read of the active tickets, the PRs or the sessions still fails the run, because the Dispatcher cannot decide without them.</li>
+  </ul>
+  <h3>GitHub and Expo calls on each Dispatcher run</h3>
+  <ul>
+    <li>GitHub: one call per PR branch of a listed ticket, plus one call per completed workflow run on those branches.</li>
+    <li>Expo: one GraphQL query for the builds, one for the workflow runs, and one call per listed ticket (per 100 simulator sessions).</li>
+  </ul>
+
+  <h2 id="credentials">8. Credentials and vaults</h2>
+  <p class="note">Each credential is a vault <code>environment_variable</code>. The sandbox only sees a placeholder, and Anthropic puts the real value into requests to the allowed hosts.</p>
+  <ul>
+    <li><code>ANTHROPIC_API_KEY</code> for <code>api.anthropic.com</code>: lets the Dispatcher start sessions.</li>
+    <li><code>GH_TOKEN</code> for <code>api.github.com</code>: a fine-grained token of the agents' own GitHub account, limited to this repository, for the GitHub API and the <code>gh</code> CLI. GitHub blocks that account from merging a PR: see <a href="your-copy-of-the-app.html#the-repository-rules">the repository rules</a>. It has no Workflows permission, so GitHub refuses any push that changes <code>.github/workflows/</code>, and agents cannot weaken the PR gates, whatever their prompt says.</li>
+    <li><code>GH_GIT_BASIC</code> for <code>github.com</code>: the Base64 of <code>x-access-token:&lt;token&gt;</code>, for git over HTTPS. Git needs Basic auth (GitHub refuses a Bearer header for git), so the vault stores the encoded value. Agents clone and push with <code>git -c http.extraHeader="Authorization: Basic $GH_GIT_BASIC"</code>.</li>
+    <li><code>JIRA_BASIC_AUTH</code> for <code>api.atlassian.com</code>: the Base64 of <code>email:api-token</code>, for a scoped token with <code>read:jira-work</code> and <code>write:jira-work</code>. Jira needs Basic auth, so the vault stores the encoded value and agents send it as is. Scoped tokens only work through <code>api.atlassian.com/ex/jira/&lt;cloud id&gt;</code>, not through <code>your-site.atlassian.net</code>.</li>
+    <li><code>EXPO_TOKEN</code> for the Expo hosts: EAS builds and Expo Simulators. The Dispatcher only reads with it, on <code>api.expo.dev</code>, for the cost of each ticket. The Releaser only uses it to start and read the smoke run.</li>
+    <li><code>DD_SAT</code> for <code>api.datadoghq.com</code>: the Releaser's Datadog Service Access Token. With its 4 scopes, it can manage flags and rollouts and read RUM counts. Datadog refuses anything else with a 403.</li>
+  </ul>
+  <p>A placeholder cannot attach a repository to a new session: the session stores the placeholder text, and GitHub refuses the clone. So each step session clones the repository itself with its own vault, and the Dispatcher only passes vault IDs, which are not secret.</p>
+  <h3>Vaults</h3>
+  <p class="note">Each agent gets only what it needs.</p>
+  <ul>
+    <li>Dispatcher: <code>ANTHROPIC_API_KEY</code>, <code>GH_TOKEN</code>, <code>GH_GIT_BASIC</code>, <code>JIRA_BASIC_AUTH</code>, <code>EXPO_TOKEN</code> (for <code>api.expo.dev</code> only).</li>
+    <li>Coach: <code>JIRA_BASIC_AUTH</code>.</li>
+    <li>Build: <code>GH_TOKEN</code>, <code>GH_GIT_BASIC</code>, <code>JIRA_BASIC_AUTH</code>, <code>EXPO_TOKEN</code>.</li>
+    <li>Releaser: <code>GH_TOKEN</code>, <code>GH_GIT_BASIC</code>, <code>JIRA_BASIC_AUTH</code>, <code>DD_SAT</code>, <code>EXPO_TOKEN</code>. It clones the repository only for the smoke run, and never pushes.</li>
+  </ul>
+  <h3 id="hosts">Hosts each environment needs</h3>
+  <ul>
+    <li>Jira: <code>api.atlassian.com</code>.</li>
+    <li>GitHub: <code>api.github.com</code>, <code>github.com</code>.</li>
+    <li>Anthropic (Dispatcher only): <code>api.anthropic.com</code>.</li>
+    <li>Expo: <code>api.expo.dev</code>, <code>expo.dev</code>, <code>*.on.expo.app</code> (tunnel), <code>*.simulator.exposession.com</code> (cloud devices).</li>
+    <li>npm: allowed through <code>allow_package_managers</code>.</li>
+    <li>Datadog (Releaser only): <code>api.datadoghq.com</code>.</li>
+    <li>Expo project uploads (Releaser only, for the smoke run): <code>storage.googleapis.com</code>.</li>
+  </ul>
+
+  <h2 id="device-proof">9. Device proof</h2>
+  <p class="note">Adversarial QA shows a PR's real screens on Expo Simulators without a new build for each PR. The commands are in the <a href="https://github.com/kiss-my-code/lotr-lore-poc/blob/main/agentic-flow/skills/device-proof/SKILL.md"><code>device-proof</code></a> skill, which builds on Expo's <code>eas-simulator</code> skill.</p>
+  <ul>
+    <li>The development build (<code>eas.json</code> profile <code>development</code>) is the app shell on the cloud device. It only needs a new EAS build when a PR changes native code, such as a new native package, an icon or <code>app.json</code>. A person makes that build, because the Build sandbox cannot upload the project to EAS: the Coach asks for it in the Proof part, and the Build lead stops as stuck with the exact command when the Proof gives no build for the PR's head commit.</li>
+    <li>The agent runs Metro from the PR branch in its own container, behind Expo's account-signed tunnel, and opens the dev build on that URL.</li>
+    <li>The Expo Starter plan gives 60 minutes of device time a month, and $45 of build credit. So the agents use one iOS device, never Android, for at most 8 minutes per session.</li>
+    <li>They start no device session when a PR shows nothing new on screen, and never start a build themselves.</li>
+  </ul>
+
+  <h2 id="smoke-run">10. Smoke run</h2>
+  <p class="note">Adversarial QA checks the new change on a dev build. The smoke run checks that a release build of <code>main</code> still starts, before an announced change goes to users. The steps are in the <a href="https://github.com/kiss-my-code/lotr-lore-poc/blob/main/agentic-flow/agents/releaser.md">Releaser</a> instructions.</p>
+  <ul>
+    <li>The GitHub repository is not linked to the Expo project, so Expo cannot read <code>main</code> itself. The Releaser clones <code>main</code> and runs <code>eas workflow:run .eas/workflows/smoke.yml</code>, which uploads the clone to Expo.</li>
+    <li>The workflow builds an Android APK with the <code>smoke</code> profile (release build, production environment, no dev client, no Metro), then runs the Maestro flows in <code>.maestro/</code> on an Android Emulator.</li>
+    <li><code>home.yml</code> checks that the app starts and shows the home screen. <code>flagged-screens.yml</code> opens each flagged screen only when its link shows, because the flags come from Datadog and a new emulator can land in or out of a partial rollout.</li>
+    <li>The build message is <code>LOTR-&lt;n&gt; smoke run</code>, and the run's <code>ticket</code> input is the ticket key, so the Flow dashboard counts the build and the Maestro job for the ticket.</li>
+    <li>It runs once per Merged step, for announced tickets and for any ticket that changes <code>.maestro/</code> or <code>.eas/workflows/smoke.yml</code>, because a new flow is only proven when it runs. Every ticket that adds or changes a screen adds or updates its flow in <code>.maestro/</code>, so the suite grows with the app as a regression suite. Cost: $1 for the Android build (also charged when the build fails), $0.05 for the Maestro job, plus CI minutes. Android is cheaper than iOS, and it is the platform Adversarial QA never uses.</li>
+    <li>The first test run took 23 minutes: 22 for the build, 1 for the Maestro flows. The Releaser waits for the run in its own session, so the Dispatcher needs no new state. A run that fails, is canceled, or is not done after 45 minutes makes the ticket stuck.</li>
+    <li>The smoke APK sends RUM sessions to <code>poc-mobile</code>, as the Adversarial QA dev builds already do.</li>
+    <li>Repack (reuse the native build when the fingerprint is the same) is left out for now: at a few announced tickets a month, it saves at most a few dollars, and the docs do not say whether a repack uses build credit.</li>
+  </ul>
+
+<template data-diagram="flow" data-type="person" data-who="Assigned Engineer">
+  <ul>
+    <li>The description is the whole plan: the goal, testable acceptance criteria, the decisions already made, the feature flag with its default and removal date, metrics and guardrails, how to roll back, and a "Proof" section with the screens the demo shows.</li>
+    <li>Labels: one <code>work-type:*</code>, and <code>announced</code> or <code>silent</code>.</li>
+    <li>The ticket stays in To Do until the engineer moves it to Peer review.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script, every 5 minutes">
+  <ul>
+    <li>Reads Jira, GitHub and the running Managed Agents sessions.</li>
+    <li>Applies the <a href="#dispatcher-rules">general rules</a> first: stuck tickets, running sessions, budgets and tries.</li>
+    <li>Then takes at most one action per ticket, as the next Dispatcher steps show.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>When: the ticket is in Peer review, and the Coach has not commented yet, or the description changed after its last comment (from the Jira changelog).</li>
+    <li>Budget: $1 per Coach session.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="agent" data-who="Coach">
+  <ul>
+    <li>Checks that the ticket is ready for an uninterrupted Build session, for every work type. It never grooms, researches or answers a ticket.</li>
+    <li>Gaps: one comment <code>[Coach] Questions before Build:</code> with numbered questions.</li>
+    <li>Ready: <code>[Coach] Plan ready for Build.</code> with the PR plan, one line per PR in merge order, each with its expected risk.</li>
+    <li>The engineer answers by changing the description. The Coach does not read comment replies.</li>
+    <li>It never changes or moves the ticket.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>When: the Coach's last comment says "Plan ready for Build", and the description did not change after it.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>When: the ticket is in Building, and it has no open PR, or its PR has merge conflicts with main, or its PR gates fail, or its PR is still a draft with no running session.</li>
+    <li>Waits instead: the ticket is blocked by a ticket that is not in Merged, On Production or Done.</li>
+    <li>A draft PR with no running session means the last Build session stopped early, for example on an error or a spend limit. The new session finishes that PR, within the same limit of two tries.</li>
+    <li>Marks the ticket stuck instead: a PR without a risk label.</li>
+    <li>Budget: $6 per Build session, shared by the Build lead and all its subagents.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="agent" data-who="Build lead, with the Builder, Reviewer, Adversarial QA and Risk classifier">
+  <ul>
+    <li>Picks the first PR of the Coach's plan that is not merged, and sends the Builder the description word for word.</li>
+    <li>Opens the PR as a draft right away, so the five PR gates start.</li>
+    <li>The Reviewer and Adversarial QA work in parallel. At most two rounds of review and fixes, then the ticket is stuck.</li>
+    <li>The Risk classifier sets the risk label last.</li>
+    <li>Ends with a ready PR, its risk, its demo links, and a comment on the ticket. The ticket stays in Building whatever the risk.</li>
+    <li>Merge conflicts: the Builder merges <code>main</code> into the PR branch (never a rebase or a force push), the Reviewer reads only the conflict resolution, and the Risk classifier rates the PR again. A conflict that needs a product decision marks the ticket stuck.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="person" data-who="Assigned Engineer">
+  <ul>
+    <li>A <code>risk:low</code> or <code>risk:medium</code> PR waits in Building. The Flow dashboard lists it under "Waiting for a person", with its risk.</li>
+    <li>The risk tells the engineer how closely to read the PR. No agent merges a PR, whatever its risk.</li>
+    <li>The engineer reviews the PR and the demo on GitHub, approves it, then merges it.</li>
+    <li>The agents open PRs with their own GitHub account, so the engineer's approval counts. A PR written by a person needs the approval of another code owner.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>A <code>risk:high</code> PR marks the ticket stuck, whatever its gates, so a person reads it closely before the flow goes on.</li>
+    <li>A person reviews the PR, then merges or closes it, and removes <code>agent-stuck</code>.</li>
+    <li>This should not happen: the Coach only passes plans that avoid high risk.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>When: a PR of the ticket is merged, and the Releaser has not said "Feature flag step done".</li>
+    <li>This runs before the next Build session, so the flag is in Datadog during the build.</li>
+    <li>Budget: $1 per Releaser session.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="agent" data-who="Releaser">
+  <ul>
+    <li>Creates the flag with the key, type, variants and default the ticket names. It never turns it on.</li>
+    <li>Same flag already there: creates nothing. A flag with other variants or another default: marks the ticket stuck.</li>
+    <li>No flag in the description: says so.</li>
+    <li>Never moves the ticket in this step.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="agent" data-who="Build lead">
+  <ul>
+    <li>The next Build session finds that every PR of the plan is merged.</li>
+    <li>It comments <code>[Build lead] All PRs of the plan are merged.</code> and never moves the ticket.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>When: the ticket is in Building, the Build lead's last comment says "All PRs of the plan are merged", and the ticket has no open PR.</li>
+    <li>This comes before a new Build session, and a blocked ticket moves too.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>When: the ticket is in Merged, until the Releaser comments "Ready for Go for release" (announced) or "Merged step for" (silent).</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="agent" data-who="Releaser">
+  <ul>
+    <li><b>Feature flag</b>: checks that it exists, off, with the right variants and default. Creates it if it is missing.</li>
+    <li><b>Store review (simulated)</b>: the app is never published, so it says which merged PRs ship in the next app build, with the flag off.</li>
+    <li><b>Smoke run</b> (announced only): builds an Android release APK from <code>main</code> and runs the Maestro flows on it. If it does not pass, the ticket is stuck. When another ticket's run, passed or still running, already built a <code>main</code> commit that contains this ticket's last merge, the Releaser reuses it instead of starting a new one.</li>
+    <li><b>Announced</b>: a release note for users, and a CS brief: what changes, who sees it and when, how CS can tell it is on, and the demo links. Ends with "Ready for Go for release: move the ticket to On Production when users may see it."</li>
+    <li><b>Silent</b>: Brief CS and Go for release are skipped.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="person" data-who="Assigned Engineer (Product Owner or CS in a real app)">
+  <ul>
+    <li>Moves the ticket from Merged to On Production when users may see the change.</li>
+    <li>The Flow dashboard lists the ticket under "Waiting for a person".</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>When: the ticket is in Merged, has the <code>silent</code> label, and the Releaser commented "Merged step for".</li>
+    <li>A silent ticket goes to On Production right after the Merged step, with no person.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>When: the ticket is in On Production, until the Releaser comments "Gradual release started".</li>
+    <li>If a person moved the ticket to On Production before the Releaser's Merged step ran (no "Merged step for" comment), the script runs the Merged step first, so the smoke run and the flag check are never skipped.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="agent" data-who="Releaser">
+  <p>Adds a canary rule with the preset plan for the ticket's highest PR risk, turns the flag on in "POC Mobile", and starts the rollout. Datadog runs the steps itself.</p>
+  <ul>
+    <li><code>risk:low</code>: 50%, then 100%, one hour per step.</li>
+    <li><code>risk:medium</code>: 10%, 50%, then 100%, one hour per step.</li>
+    <li><code>risk:high</code>: 5%, 25%, 50%, then 100%, two hours per step.</li>
+    <li>Experiments: the rule splits users evenly between the variants that are not the default.</li>
+    <li>No flag: the change reaches users with the next app build, so there is nothing to turn on. In the same session, the Releaser measures it, releases it fully and posts the "Measure and Full release" comment.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>When: the gradual release started. At most once an hour, until the Releaser comments "Measure and Full release".</li>
+    <li>A change without a flag never gets here: the Releaser finished it in the session that started the release.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="agent" data-who="Releaser">
+  <ul>
+    <li>Before 100%: compares the guardrails (errors and crashes on the plan's screens, from RUM) with the same length of time before the rollout.</li>
+    <li>Clearly worse: stops the rollout, turns the flag off, and marks the ticket stuck.</li>
+    <li>At 100% for one step: measures the plan's metrics and guardrails for the whole rollout.</li>
+    <li>Experiments: the primary metric per variant. The Product Owner picks the winner, never the Releaser.</li>
+    <li>No flag: compares before and after the merge. A guardrail that is a check (typecheck, lint, tests) holds when the PR gates passed on the ticket's last merged PR and every PR merged after it. A metric it cannot read yet, it says so, and never guesses.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="agent" data-who="Releaser">
+  <ul>
+    <li><b>Full release</b>: the flag already serves the new behavior to everyone, so it stays on.</li>
+    <li><b>Clean up flag</b>: the Releaser never creates a Jira issue. Its comment ends with <code>Flag cleanup: &lt;key&gt;, removal date &lt;YYYY-MM-DD&gt;.</code>, with the key and the removal date from the description, and the Dispatcher creates the task.</li>
+    <li>One comment <code>[Releaser] Measure and Full release:</code> with every metric, every guardrail and the flag cleanup line. It never moves the ticket.</li>
+    <li>A guardrail that failed on a change without a flag: a <code>[Releaser] Stuck:</code> comment instead, so the ticket stays in On Production.</li>
+    <li>Why: the Releaser runs under the <code>auto</code> permission policy, which refused its Jira create call as high risk twice on LOTR-2, because an agent wrote instructions into a ticket that another agent acts on.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>When: the ticket is in On Production, and the Releaser commented "Measure and Full release".</li>
+    <li>This comes before any rollout check.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script">
+  <ul>
+    <li>When: a ticket in On Production or Done has the Releaser's line <code>Flag cleanup: &lt;key&gt;, removal date &lt;YYYY-MM-DD&gt;.</code>, and no <code>[Dispatcher] Created flag cleanup task</code> comment yet. This does not wait for <code>agent-stuck</code> to be removed.</li>
+    <li>Creates a Jira task "Remove the feature flag &lt;key&gt;" in LOTR, with <code>work-type:refactor</code> and <code>silent</code>, due on the removal date. Its description is a fixed template in the ticket format (Goal, Acceptance criteria, Scope, Feature flag, Metrics, Rollback, Proof, Dependencies), so a person only moves it to Peer review.</li>
+    <li>Comments <code>[Dispatcher] Created flag cleanup task &lt;new key&gt;: &lt;link&gt;.</code> on the original ticket.</li>
+    <li>If Jira refuses the task, the original ticket is marked stuck with the Jira error.</li>
+  </ul>
+</template>
+<template data-diagram="flow" data-type="dispatcher" data-who="Dispatcher script, every run">
+  <ul>
+    <li>Rewrites the pinned "Flow dashboard" issue: stuck tickets, what waits for a person, the active tickets and "Recently done".</li>
+    <li>Shows the <a href="#cost-per-ticket">cost of each ticket</a>.</li>
+    <li>Shows the lead time of each ticket: from its first move to Peer review until it reaches On Production, with the time spent in each status. The gradual release is not counted. A ticket that is not on production yet shows its lead time "so far".</li>
+  </ul>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+<script>
+const TYPE_LABELS = {
+  person: "Person",
+  dispatcher: "Dispatcher script",
+  agent: "Agent session",
+};
+
+function renderStep(panel, label, template, number) {
+  const head = document.createElement("div");
+  head.className = "head";
+  const badge = document.createElement("span");
+  badge.className = `badge ${template.dataset.type}`;
+  badge.textContent = TYPE_LABELS[template.dataset.type];
+  const title = document.createElement("b");
+  title.textContent = `${number}. ${label.textContent}`;
+  const who = document.createElement("span");
+  who.className = "who";
+  who.textContent = `Who: ${template.dataset.who}`;
+  head.append(badge, title, who);
+  panel.replaceChildren(head, template.content.cloneNode(true));
+}
+
+function wireDiagram(diagram) {
+  const key = diagram.dataset.diagram;
+  const panel = document.getElementById(`detail-${key}`);
+  const labels = [...diagram.querySelectorAll("text.messageText")];
+  const templates = [...document.querySelectorAll(`template[data-diagram="${key}"]`)];
+  if (labels.length !== templates.length) {
+    throw new Error(`Diagram "${key}" has ${labels.length} steps but ${templates.length} step details`);
+  }
+
+  const select = (index) => {
+    labels.forEach((label, i) => label.setAttribute("aria-pressed", String(i === index)));
+    renderStep(panel, labels[index], templates[index], index + 1);
+    history.replaceState(null, "", `#${key}-${index + 1}`);
+  };
+
+  labels.forEach((label, index) => {
+    label.classList.add("step", templates[index].dataset.type);
+    label.setAttribute("tabindex", "0");
+    label.setAttribute("role", "button");
+    label.setAttribute("aria-pressed", "false");
+    label.setAttribute("aria-controls", panel.id);
+    label.addEventListener("click", () => select(index));
+    label.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select(index);
+      }
+    });
+  });
+
+  return { key, select, count: labels.length };
+}
+
+mermaid.initialize({ startOnLoad: false, theme: "base", themeVariables: { fontSize: "14px" } });
+mermaid.run({ querySelector: ".mermaid" }).then(() => {
+  const diagrams = [...document.querySelectorAll(".diagram[data-diagram]")].map(wireDiagram);
+  const match = /^#(\w+)-(\d+)$/.exec(location.hash);
+  if (!match) return;
+  const diagram = diagrams.find((d) => d.key === match[1]);
+  const index = Number(match[2]) - 1;
+  if (diagram && index >= 0 && index < diagram.count) diagram.select(index);
+});
+</script>

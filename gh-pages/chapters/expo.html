@@ -1,0 +1,51 @@
+<section>
+<h2 id="builds-in-the-cloud">Builds in the cloud</h2>
+<p class="gist">EAS builds the app in the cloud, not on your laptop.</p>
+<details class="scroll"><summary>More</summary>
+<p class="read-more">When a PR needs a new build: <a href="flow-reference.html#device-proof">device proof</a>.</p>
+</details>
+</section>
+
+<section>
+<h2 id="build-profiles">The build profiles</h2>
+<p class="gist">Agents use the <code>development</code> build profile to prove each PR.</p>
+<details class="scroll"><summary>More</summary>
+<p><code>eas.json</code> has four profiles:</p>
+<ul>
+<li><code>development</code>: dev client, iOS simulator build and Android APK.</li>
+<li><code>preview</code>: internal distribution.</li>
+<li><code>smoke</code>: Android APK with no credentials, for the <a href="flow-reference.html#smoke-run">smoke run</a>.</li>
+<li><code>production</code>: store builds, with automatic build numbers.</li>
+</ul>
+<p>The <code>expo-datadog</code> plugin uploads iOS dSYMs and iOS and Android source maps, so crash stack traces are readable. Android ProGuard mapping uploads are off: release builds are not minified. The default site is US1 (<code>datadoghq.com</code>), so you need no <code>datadog-ci.json</code>.</p>
+</details>
+</section>
+
+<section>
+<h2 id="cloud-simulators">Cloud simulators</h2>
+<p class="gist">Cloud simulators need a paid EAS plan.</p>
+<details class="scroll"><summary>More</summary>
+<p><code>.env.eas-simulator</code> holds a session token while a simulator runs. It is in <code>.gitignore</code>.</p>
+<p class="read-more">Time limits and commands: <a href="flow-reference.html#device-proof">device proof</a>.</p>
+</details>
+</section>
+
+<section class="your-turn" aria-labelledby="your-turn">
+<h2 id="your-turn">Your turn</h2>
+<p>About 5 minutes.</p>
+<ol class="steps">
+<li data-where="terminal">
+<p class="do">In the new folder, set up Expo and start the iOS build:</p>
+<pre class="shell"><code>agentic-flow/scripts/setup-expo.sh &lt;project id&gt;</code></pre>
+<details class="scroll"><summary>More</summary>
+<p>The script links your expo.dev project, checks cloud simulator access and starts the development build. Read the access result in its output.</p>
+<p>The build takes about 15 minutes. Don't wait for it. You commit the <code>app.json</code> change in <a href="the-agents.html#your-turn">"Gather the fellowship"</a>.</p>
+</details>
+</li>
+<li data-where="browser">
+<p class="do">Check that the printed <code>owner</code> account has the paid EAS plan.</p>
+</li>
+</ol>
+</section>
+
+<p class="read-more">Read more: <a href="flow-reference.html#device-proof">device proof</a>, <a href="flow-reference.html#smoke-run">the smoke run</a>.</p>

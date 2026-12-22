@@ -1,0 +1,21 @@
+{
+  "docs": [
+    {"_id": "5cd99d4bde30eff6ebccfc15", "name": "Frodo Baggins", "race": "Hobbit"},
+    {"_id": "5cd99d4bde30eff6ebccfd0d", "name": "Samwise Gamgee", "race": "Hobbit"},
+    {"_id": "5cd99d4bde30eff6ebccfc7c", "name": "Meriadoc Brandybuck", "race": "Hobbit"},
+    {"_id": "5cd99d4bde30eff6ebccfe2e", "name": "Peregrin Took", "race": "Hobbit"},
+    {"_id": "5cd99d4bde30eff6ebccfea0", "name": "Gandalf", "race": "Maiar"},
+    {"_id": "5cd99d4bde30eff6ebccfbe6", "name": "Aragorn II Elessar", "race": "Human"},
+    {"_id": "5cd99d4bde30eff6ebccfd81", "name": "Legolas", "race": "Elf"},
+    {"_id": "5cd99d4bde30eff6ebccfd23", "name": "Gimli", "race": "Dwarf"},
+    {"_id": "5cd99d4bde30eff6ebccfc57", "name": "Boromir", "race": "Human"},
+    {"_id": "5cd99d4bde30eff6ebccfe9e", "name": "Gollum", "race": "Hobbit"},
+    {"_id": "5cd99d4bde30eff6ebccfea4", "name": "Saruman", "race": "Maiar"},
+    {"_id": "5cd99d4bde30eff6ebccfea5", "name": "Sauron", "race": "Maiar"},
+    {"_id": "5cd99d4bde30eff6ebccfd0a", "name": "Frodo Gardner", "race": "Hobbit"},
+    {"_id": "5cd99d4bde30eff6ebccfbe5", "name": "Aragorn I", "race": "Human"},
+    {"_id": "5cd99d4bde30eff6ebccfe7b", "name": "Merry Gamgee", "race": "Hobbit"},
+    {"_id": "5cdbdecb6dc0baeae48cfad9", "name": "Andvír", "race": null}
+  ],
+  "total": 16
+}

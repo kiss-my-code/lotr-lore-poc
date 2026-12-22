@@ -1,0 +1,311 @@
+  <h1>Tester releases</h1>
+  <span class="status">Planned, not set up yet</span>
+  <p class="lead">How non-dev testers get the app on their phones without going through store review.</p>
+
+  <h2 id="phases">1. Phases</h2>
+  <p class="note">What each group of testers uses, and when review starts. Devs keep development builds on their own phones, outside this flow.</p>
+  <div class="phases">
+    <div></div>
+    <div class="head">Internal POC<br><span>no review, never published</span></div>
+    <div class="head">Publishable POC<br><span>reviewed, can go to the stores later</span></div>
+    <div class="row">iPhone</div>
+    <div class="cell ok"><b>TestFlight</b><br>internal testers<br><em>no review</em></div>
+    <div class="cell review"><b>TestFlight</b><br>external group, public link<br><em>Beta App Review</em></div>
+    <div class="row">Android</div>
+    <div class="cell ok"><b>Play internal testing</b><br>email list, up to 100<br><em>no standard review (likely)</em></div>
+    <div class="cell review"><b>Play closed testing</b><br>larger audience<br><em>review</em></div>
+  </div>
+
+  <h2 id="one-time-setup">2. One-time setup</h2>
+  <p class="note">Done once per POC app. Select a colored step label to see the details.</p>
+  <div class="legend"><span class="manual">Manual, web console</span><span class="command">Command</span><span class="code">Code change (PR)</span><span class="auto">Automatic</span></div>
+  <div class="diagram" data-diagram="setup"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor Dev as Developer
+  actor AppleAdmin as Apple admin
+  actor PlayAdmin as Play admin
+  participant EAS as EAS
+  participant ASC as App Store Connect
+  participant Play as Play Console
+
+  rect rgba(127,127,127,0.08)
+  Note over Dev,ASC: iPhone
+  AppleAdmin->>ASC: Create API key
+  AppleAdmin->>ASC: Create the app record
+  AppleAdmin->>Dev: Share key, cert (.p12), app ID
+  Dev->>EAS: Store key + cert in EAS
+  Dev->>EAS: Commit config + workflow file
+  AppleAdmin->>ASC: Invite testers as team users
+  AppleAdmin->>ASC: Add them to internal TestFlight group
+  end
+  rect rgba(127,127,127,0.08)
+  Note over Dev,Play: Android
+  PlayAdmin->>Play: Grant developer access, create the app
+  PlayAdmin->>Play: Create service account key
+  Dev->>EAS: Store the service account key
+  Dev->>Play: First submit (no manual upload)
+  Dev->>Play: Create tester list, copy join link
+  end
+</pre></div>
+  <div class="detail" id="detail-setup" aria-live="polite"><div class="empty">Select a step label in the diagram above.</div></div>
+
+  <h2 id="each-release">3. Each release</h2>
+  <p class="note">After setup, the trigger is the only manual action.</p>
+  <div class="diagram" data-diagram="release"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor Dev as Developer
+  participant WF as EAS Workflow
+  participant ASC as TestFlight
+  participant Play as Play internal
+  actor IT as iPhone testers
+  actor AT as Android testers
+
+  Dev->>WF: Trigger: manual or git tag
+  WF->>WF: Build iOS + Android
+  par iPhone
+    WF->>ASC: eas submit
+    ASC->>ASC: Apple processing, no review
+    ASC-->>IT: TestFlight app updates
+  and Android
+    WF->>Play: eas submit
+    Play-->>AT: Play Store updates
+  end
+</pre></div>
+  <div class="detail" id="detail-release" aria-live="polite"><div class="empty">Select a step label in the diagram above.</div></div>
+
+<template data-diagram="setup" data-type="manual" data-who="Apple admin (Account Holder or Admin)">
+  <ul>
+    <li>App Store Connect → Users and Access → Integrations → Team Keys → <b>+</b>.</li>
+    <li>Role: <b>Admin</b> (what Expo's guide asks for).</li>
+    <li>Download the <code>.p8</code> file. Apple lets you download it only once.</li>
+    <li>Note the <b>Key ID</b> and <b>Issuer ID</b>.</li>
+    <li>One key per Expo account, so each one can be revoked alone.</li>
+  </ul>
+</template>
+<template data-diagram="setup" data-type="manual" data-who="Apple admin">
+  <ul>
+    <li>App Store Connect → Apps → <b>+</b> → New App.</li>
+    <li>Bundle ID: <code>com.kissmycode.lotrlorepoc</code>. Register it under Identifiers first if it is not in the list.</li>
+    <li>Then App Information → General Information → <b>Apple ID</b>. This number is the <code>ascAppId</code>.</li>
+    <li>Not sure if EAS can create the record by itself with an API key. Apple's API can't create apps, so the admin doing it by hand is the safe path.</li>
+  </ul>
+</template>
+<template data-diagram="setup" data-type="manual" data-who="Apple admin → Developer">
+  <ul>
+    <li>Share through a password manager, never in chat or in the repository:
+      <ul>
+        <li><code>.p8</code> file, Key ID, Issuer ID</li>
+        <li>Distribution certificate <code>.p12</code> and its password</li>
+        <li>The app's Apple ID (<code>ascAppId</code>)</li>
+      </ul>
+    </li>
+    <li>Why the shared <code>.p12</code>: with several Expo accounts on one Apple team, each account must reuse the same certificate. Apple allows very few per team.</li>
+    <li>If nobody has a <code>.p12</code> yet: let EAS generate it once in the first Expo account, then download it with <code>eas credentials</code> and share it.</li>
+  </ul>
+</template>
+<template data-diagram="setup" data-type="command" data-who="Developer">
+  <pre>npx eas-cli@latest credentials --platform ios</pre>
+  <ul>
+    <li>Interactive. Pick the <code>production</code> profile.</li>
+    <li>App Store Connect API key → set up → give the <code>.p8</code>, Key ID, Issuer ID.</li>
+    <li>Distribution certificate → <b>use an existing one</b> → upload the <code>.p12</code>.</li>
+    <li>Never pick “generate a new certificate” in a second Expo account.</li>
+  </ul>
+</template>
+<template data-diagram="setup" data-type="code" data-who="Developer, in a PR">
+  <b>app.json</b>: skip the export compliance question on every build
+  <pre>"ios": { "config": { "usesNonExemptEncryption": false } }</pre>
+  <b>eas.json</b>: where to submit
+  <pre>"submit": {
+  "production": {
+    "ios": { "ascAppId": "&lt;Apple ID from step 2&gt;" },
+    "android": { "track": "internal" }
+  }
+}</pre>
+  <b>.eas/workflows/release.yml</b>: build + submit
+  <pre>on:
+  push:
+    tags: ["v*"]
+jobs:
+  build_ios:
+    type: build
+    params: { platform: ios, profile: production }
+  submit_ios:
+    needs: [build_ios]
+    type: submit
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: production
+  # same two jobs for android</pre>
+</template>
+<template data-diagram="setup" data-type="manual" data-who="Apple admin">
+  <ul>
+    <li>App Store Connect → Users and Access → <b>+</b>.</li>
+    <li>Give each non-dev a low-access role and access to this app only.</li>
+    <li>Each person accepts the email invite (they need an Apple ID).</li>
+    <li>Limit: 100 internal testers.</li>
+    <li>Ask early if your company allows non-devs in App Store Connect.</li>
+  </ul>
+</template>
+<template data-diagram="setup" data-type="manual" data-who="Apple admin, or a developer with the App Manager role">
+  <ul>
+    <li>App → TestFlight → Internal Testing → <b>+</b> → create a group.</li>
+    <li>Add the testers.</li>
+    <li>Turn on <b>automatic distribution</b>, so every new build reaches them with no click.</li>
+    <li>Testers install the TestFlight app and accept the invite once.</li>
+  </ul>
+</template>
+<template data-diagram="setup" data-type="manual" data-who="Play admin">
+  <ul>
+    <li>Play Console → Users and permissions → invite the developer.</li>
+    <li>Home → <b>Create app</b>: name, language, app, free.</li>
+    <li>The package name <code>com.kissmycode.lotrlorepoc</code> is fixed by the first upload.</li>
+  </ul>
+</template>
+<template data-diagram="setup" data-type="manual" data-who="Play admin (needs Google Cloud rights too)">
+  <ul>
+    <li>Google Cloud console: create a service account, enable the Google Play Android Developer API, create a <b>JSON key</b>.</li>
+    <li>Play Console → Users and permissions → invite the service account email with permission to release to testing tracks.</li>
+    <li>Expo's guide: <a href="https://expo.fyi/creating-google-service-account">expo.fyi/creating-google-service-account</a></li>
+    <li>One key per Expo account.</li>
+  </ul>
+</template>
+<template data-diagram="setup" data-type="command" data-who="Developer">
+  <pre>npx eas-cli@latest credentials --platform android</pre>
+  <ul>
+    <li>Pick <code>production</code> → Google Service Account → set up a key for Play Store submissions → path to the JSON file.</li>
+    <li>Or in the Expo dashboard: Credentials → Android → the app → Service credentials.</li>
+    <li>Never commit the JSON file.</li>
+  </ul>
+</template>
+<template data-diagram="setup" data-type="command" data-who="Developer">
+  <ul>
+    <li>Run the release workflow once (see “Each release”, step 1).</li>
+    <li>Expo's docs say <code>eas submit</code> can do the first submission and creates the first release on the internal track. No manual AAB upload is needed.</li>
+    <li>Fallback if it fails: download the <code>.aab</code> from the build page, then Play Console → Internal testing → Create release → upload.</li>
+  </ul>
+</template>
+<template data-diagram="setup" data-type="manual" data-who="Developer or Play admin">
+  <ul>
+    <li>Play Console → Test and release → Testing → Internal testing → <b>Testers</b> tab.</li>
+    <li>Create an email list (Google accounts), set a feedback email, save.</li>
+    <li>Copy the join link and send it.</li>
+    <li>Each tester opens the link once, accepts, and installs from the Play Store.</li>
+  </ul>
+</template>
+
+<template data-diagram="release" data-type="command" data-who="Developer">
+  Manual run:
+  <pre>npx eas-cli@latest workflow:run .eas/workflows/release.yml</pre>
+  Or with a git tag (if the workflow has <code>on.push.tags</code>):
+  <pre>git tag v1.0.3 &amp;&amp; git push origin v1.0.3</pre>
+  <ul><li>Recommended: manual or tag, not every merge to <code>main</code>. Each run costs 2 cloud builds.</li></ul>
+</template>
+<template data-diagram="release" data-type="auto" data-who="EAS">
+  <ul>
+    <li>Two <code>type: build</code> jobs, <code>production</code> profile.</li>
+    <li>Build numbers go up on their own (<code>autoIncrement</code> + <code>appVersionSource: remote</code> are already in <code>eas.json</code>).</li>
+    <li>Signing uses the shared certificate stored in setup step 4.</li>
+  </ul>
+</template>
+<template data-diagram="release" data-type="auto" data-who="EAS">
+  <ul>
+    <li><code>type: submit</code> job, gets <code>build_id</code> from the build job.</li>
+    <li>Uses the stored API key and <code>ascAppId</code>.</li>
+  </ul>
+</template>
+<template data-diagram="release" data-type="auto" data-who="Apple">
+  <ul>
+    <li>Apple processes the build. It can take a while.</li>
+    <li>No human review for internal testers.</li>
+    <li>No export compliance question, thanks to <code>usesNonExemptEncryption: false</code>.</li>
+  </ul>
+</template>
+<template data-diagram="release" data-type="auto" data-who="Apple">
+  <ul>
+    <li>The internal group has automatic distribution, so the build goes to testers with no click.</li>
+    <li>TestFlight notifies them. They can turn on auto-update in the TestFlight app.</li>
+  </ul>
+</template>
+<template data-diagram="release" data-type="auto" data-who="EAS">
+  <ul>
+    <li><code>type: submit</code> job to the <code>internal</code> track (set in <code>eas.json</code>).</li>
+    <li>Uses the stored service account key.</li>
+  </ul>
+</template>
+<template data-diagram="release" data-type="auto" data-who="Google">
+  <ul>
+    <li>Testers on the email list get the update like any Play Store app.</li>
+    <li>Internal testing “might not be subject to standard Play policy or security reviews” (Google's words).</li>
+  </ul>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+<script>
+const TYPE_LABELS = {
+  manual: "Manual, web console",
+  command: "Command",
+  code: "Code change (PR)",
+  auto: "Automatic",
+};
+
+function renderStep(panel, label, template, number) {
+  const head = document.createElement("div");
+  head.className = "head";
+  const badge = document.createElement("span");
+  badge.className = `badge ${template.dataset.type}`;
+  badge.textContent = TYPE_LABELS[template.dataset.type];
+  const title = document.createElement("b");
+  title.textContent = `${number}. ${label.textContent}`;
+  const who = document.createElement("span");
+  who.className = "who";
+  who.textContent = `Who: ${template.dataset.who}`;
+  head.append(badge, title, who);
+  panel.replaceChildren(head, template.content.cloneNode(true));
+}
+
+function wireDiagram(diagram) {
+  const key = diagram.dataset.diagram;
+  const panel = document.getElementById(`detail-${key}`);
+  const labels = [...diagram.querySelectorAll("text.messageText")];
+  const templates = [...document.querySelectorAll(`template[data-diagram="${key}"]`)];
+  if (labels.length !== templates.length) {
+    throw new Error(`Diagram "${key}" has ${labels.length} steps but ${templates.length} step details`);
+  }
+
+  const select = (index) => {
+    labels.forEach((label, i) => label.setAttribute("aria-pressed", String(i === index)));
+    renderStep(panel, labels[index], templates[index], index + 1);
+    history.replaceState(null, "", `#${key}-${index + 1}`);
+  };
+
+  labels.forEach((label, index) => {
+    label.classList.add("step", templates[index].dataset.type);
+    label.setAttribute("tabindex", "0");
+    label.setAttribute("role", "button");
+    label.setAttribute("aria-pressed", "false");
+    label.setAttribute("aria-controls", panel.id);
+    label.addEventListener("click", () => select(index));
+    label.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select(index);
+      }
+    });
+  });
+
+  return { key, select, count: labels.length };
+}
+
+mermaid.initialize({ startOnLoad: false, theme: "base", themeVariables: { fontSize: "14px" } });
+mermaid.run({ querySelector: ".mermaid" }).then(() => {
+  const diagrams = [...document.querySelectorAll(".diagram[data-diagram]")].map(wireDiagram);
+  const match = /^#(\w+)-(\d+)$/.exec(location.hash);
+  if (!match) return;
+  const diagram = diagrams.find((d) => d.key === match[1]);
+  const index = Number(match[2]) - 1;
+  if (diagram && index >= 0 && index < diagram.count) diagram.select(index);
+});
+</script>

@@ -1,0 +1,39 @@
+<section>
+<h2 id="the-proposal">The proposal</h2>
+<p class="gist">We built a small app to test one idea: agents ship each ticket, and people make the decisions.</p>
+<p>With it, we tried the "Agentic development" proposal on a real app. The app is made with Expo. It shows Middle-earth characters, books, movies and shows, and it has a "Which character are you?" quiz.</p>
+<p>The app is small, but the flow is complete, with every step from Scope and plan to Watch and maintain.</p>
+</section>
+
+<section>
+<h2 id="how-it-works">How it works, in one minute</h2>
+<p class="gist">People decide in Jira and GitHub. Agents do the rest.</p>
+<p>A person steps in at three moments only:</p>
+<ul>
+<li>When the plan of a ticket is written, you move the ticket to Peer review.</li>
+<li>When a PR is ready, you review and merge it on GitHub.</li>
+<li>When users will see the change (an announced ticket), you give the Go for release by moving the ticket to On Production.</li>
+</ul>
+<p>To see where each ticket is at any time, open the pinned "Flow dashboard" issue on GitHub.</p>
+</section>
+
+<section>
+<h2 id="decisions">The decisions we made</h2>
+<p class="gist">Claude Managed Agents run every step, and each session has its own budget.</p>
+<p>We also made these choices:</p>
+<ul>
+<li>One repository holds it all: the app, the PR gates and <code>agentic-flow/</code>.</li>
+<li>GitHub Actions only runs the PR gates.</li>
+<li>The canary gets no generated traffic, so its metrics stay close to empty.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="how-to-read">How to read this story</h2>
+<p class="gist">Part 1 follows a ticket, Part 2 helps you build your own, and Part 3 covers production.</p>
+<p>Start with the <a href="the-journey.html">next chapter</a>. It follows one real ticket, LOTR-2, from its plan to every user, and each step links to the chapter that sets it up.</p>
+<p>In Part 2, check off each "Your turn" step as you go. You can follow the same steps again for your next project.</p>
+<p>We ran every "Your turn" step from start to end. When a path is not tested, the page says so.</p>
+</section>
+
+<p class="read-more">Read more: <a href="flow-reference.html#sequence">the whole sequence</a> and <a href="flow-reference.html#budgets">the budgets</a> in the Flow reference.</p>

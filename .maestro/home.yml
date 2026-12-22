@@ -1,0 +1,6 @@
+appId: com.kissmycode.lotrlorepoc
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'Middle-earth Lore'
+- assertVisible: 'Characters, books, movies and shows.'

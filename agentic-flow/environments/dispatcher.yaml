@@ -1,0 +1,7 @@
+name: lotr-dispatcher
+config:
+  type: cloud
+  networking:
+    type: limited
+    allow_package_managers: true
+    allowed_hosts: [api.atlassian.com, api.github.com, github.com, api.anthropic.com, api.expo.dev]

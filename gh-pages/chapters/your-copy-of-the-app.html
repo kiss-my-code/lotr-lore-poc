@@ -1,0 +1,141 @@
+<section>
+<h2 id="a-copy-not-a-fork">A copy, not a fork</h2>
+<p class="gist">Your project is a copy, not a GitHub fork.</p>
+<details class="scroll"><summary>More</summary>
+<p>A GitHub fork stays linked to this repository and its org. A copy starts a new git history.</p>
+<p>It keeps the whole app, its PR gates and <code>agentic-flow/</code>. It drops the Managed Agents IDs in <code>claude-lock.json</code>, the Expo owner and the EAS project ID.</p>
+</details>
+</section>
+
+<section>
+<h2 id="what-the-template-has">What the template already has</h2>
+<p class="gist">The template has the app, Datadog, tests and PR gates.</p>
+<details class="scroll"><summary>More</summary>
+<h3>The Expo app</h3>
+<ul>
+<li><code>.npmrc</code>: public registry and <code>engine-strict=true</code>.</li>
+<li>CI reads the Node version from <code>.nvmrc</code>, and installs npm 12 before <code>npm ci</code>. On EAS Build, the <code>eas-build-pre-install</code> script installs npm 12.</li>
+<li>npm 12 skips unapproved install scripts. Skipping those of <code>@datadog/mobile-react-native</code> (only for React before 16.14) and <code>@parcel/watcher</code> (only builds from source on request) is safe.</li>
+</ul>
+<h3>Datadog and feature flags</h3>
+<ul>
+<li><code>DatadogProvider</code> wraps the root layout. Feature flags start in its <code>onInitialization</code> callback.</li>
+<li><code>DdRumReactNavigationTracking.startTrackingViews</code> tracks Expo Router screens as RUM views.</li>
+<li>The OpenFeature <code>targetingKey</code> is a per-install ID, so percentage rollouts split users.</li>
+<li>Flags default to the old behavior, so the app works when it cannot read them.</li>
+</ul>
+<h3>Tests and PR gates</h3>
+<ul>
+<li>Jest (<code>jest-expo</code>, React Native Testing Library) requires 80% global coverage.</li>
+<li><code>tsconfig.json</code> needs <code>"types": ["jest"]</code>: TypeScript 6 no longer loads all <code>@types</code> packages.</li>
+<li><code>jest.setup.ts</code> mocks Datadog with <code>@datadog/mobile-react-native/jest</code>. <code>transformIgnorePatterns</code> adds <code>@datadog</code> and <code>standard-navigation</code>.</li>
+<li>PR gates are in <code>.github/workflows/pr-gates.yml</code>. <code>vulnerable-packages</code> runs <code>npm audit --audit-level=high</code>.</li>
+<li>If <code>npm ci</code> fails on Linux for a missing optional package like <code>fsevents</code>: delete <code>node_modules</code> and <code>package-lock.json</code>, then run <code>npm install</code> once.</li>
+</ul>
+</details>
+</section>
+
+<section>
+<h2 id="the-repository-rules">The repository rules</h2>
+<p class="gist"><code>setup-github.sh</code> copies this repository's rules to yours.</p>
+<details class="scroll"><summary>More</summary>
+<ul>
+<li>Squash merges only, auto-merge on, branches deleted after merge.</li>
+<li>Default branch: no deletion, no force push. A PR is required, with 1 approval from a code owner, resolved review threads, and a new approval after any push.</li>
+<li>The PR gate checks are required. The branch can be behind <code>main</code>: if not, each merge would make other PRs wait for new gates.</li>
+<li>Nobody can bypass these rules, admins included.</li>
+<li>Only the code owners can merge into <code>main</code> ("Restrict who can push" in the branch protection). The agents' account can push branches and open PRs, but GitHub blocks it from merging.</li>
+<li>Labels <code>risk:low</code>, <code>risk:medium</code>, <code>risk:high</code> and <code>flow-dashboard</code>, GitHub Issues for the Flow dashboard, and a <code>demos</code> release for device videos.</li>
+</ul>
+<p>The <code>*</code> line of <code>CODEOWNERS</code> names the people who approve and merge every PR. It needs at least two people, so each one can approve the other's PRs. <code>setup-github.sh</code> reads it to set who can merge.</p>
+<p>The agents are never code owners, so their approval never counts.</p>
+</details>
+</section>
+
+<section>
+<h2 id="the-agents-token">The agents' GitHub token</h2>
+<p class="gist">Create the agents' account and token early: an org owner invites the account and approves the token.</p>
+<details class="scroll"><summary>More</summary>
+<p>Until the approval, the token can only read public data. It is first used in <a href="the-agents.html">"Gather the fellowship"</a>.</p>
+<p class="read-more">What the token can do: <a href="flow-reference.html#credentials">Credentials and vaults</a>.</p>
+</details>
+</section>
+
+<section class="your-turn" aria-labelledby="your-turn">
+<h2 id="your-turn">Your turn</h2>
+<p>About 15 minutes.</p>
+<ol class="steps">
+<li data-where="terminal">
+<p class="do">Make the copy, and answer the script's questions:</p>
+<pre class="shell"><code>lotr-lore-poc/agentic-flow/scripts/new-project.sh &lt;new folder&gt;</code></pre>
+<ul class="values">
+<li>App name</li>
+<li>Slug</li>
+<li>Scheme</li>
+<li>iOS bundle identifier</li>
+<li>Android package</li>
+<li><a href="accounts-and-keys.html#datadog">Datadog client token</a></li>
+<li>Datadog <code>env</code> value</li>
+<li>Datadog RUM application ID</li>
+</ul>
+<details class="scroll"><summary>More</summary>
+<p>The script writes <code>app.json</code>, <code>src/observability/datadog-configuration.ts</code> and a new <code>README.md</code>. Then it runs <code>npm ci</code> and the checks, and makes the first commit.</p>
+</details>
+</li>
+<li data-where="browser">
+<p class="do">Optional: delete the <code>lotr-lore-poc</code> folder.</p>
+<details class="scroll"><summary>More</summary>
+<p>It is the folder from <a href="your-machine.html#your-turn">"Pack your bags"</a>.</p>
+</details>
+</li>
+<li data-where="editor">
+<p class="do">In <code>CODEOWNERS</code>, list at least two people who approve and merge, then commit:</p>
+<pre class="shell"><code>* @&lt;your login&gt; @&lt;second login&gt;</code></pre>
+<details class="scroll"><summary>More</summary>
+<p>GitHub logins only, not teams: <code>setup-github.sh</code> gives these people, and only them, the right to merge.</p>
+</details>
+</li>
+<li data-where="terminal">
+<p class="do">In the new folder, create your private repository and its rules:</p>
+<pre class="shell"><code>GH_TOKEN=$(gh auth token --user &lt;login&gt;) agentic-flow/scripts/setup-github.sh &lt;owner&gt;/&lt;repo&gt;</code></pre>
+<details class="scroll"><summary>More</summary>
+<p>The script creates the repository and pushes <code>main</code> if the repository does not exist. You can run it again.</p>
+</details>
+</li>
+<li data-where="browser">
+<p class="do">Create the agents' GitHub account, for example <code>&lt;org&gt;-&lt;app&gt;-agent</code>:</p>
+<ul class="values">
+<li>An email your team owns.</li>
+<li>Two-factor authentication on.</li>
+<li>Password and recovery codes in your team's password manager.</li>
+</ul>
+</li>
+<li data-where="browser">
+<p class="do">Ask an org owner to make it a member, with Write on this repository.</p>
+<details class="scroll"><summary>More</summary>
+<p>Write on this repository only. The organization's base permission must stay Read, or the account could merge in other repositories.</p>
+<p>Fine-grained tokens of outside collaborators cannot reach the organization's repositories, so the account must be a member. Never add it to <code>CODEOWNERS</code>.</p>
+</details>
+</li>
+<li data-where="browser">
+<p class="do">Signed in as the agents' account, create the <a href="https://github.com/settings/personal-access-tokens/new">fine-grained token</a>:</p>
+<ul class="values">
+<li>Resource owner: the organization.</li>
+<li>Only this repository.</li>
+<li>Expiration: the length of the project.</li>
+<li>Read and write: Contents, Pull requests, Issues.</li>
+<li>Read only: Actions, Commit statuses, Checks, Metadata.</li>
+<li>Never Workflows or Administration.</li>
+</ul>
+<details class="scroll"><summary>More</summary>
+<p><code>Checks</code> is not always offered.</p>
+</details>
+</li>
+<li data-where="browser">
+<p class="do">Ask an org owner to approve the token.</p>
+<details class="scroll"><summary>More</summary>
+<p>In the organization's Settings: "Personal access tokens", "Pending requests" (<a href="https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/managing-requests-for-personal-access-tokens-in-your-organization">GitHub docs</a>). An org owner needs no approval for their own token. Keep going while you wait.</p>
+</details>
+</li>
+</ol>
+</section>

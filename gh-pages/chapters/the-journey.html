@@ -1,0 +1,599 @@
+<article class="beat" id="lotr-2" data-cards="">
+<header class="beat-head">
+<p class="chips"><span class="chip">The ticket</span><span class="chip when">December 4, 2026</span></p>
+<h2>LOTR-2, from its plan to every user</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-ticket" aria-hidden="true">
+<div class="ticket-card">
+<span class="key">LOTR-2</span>
+<span class="summary">Feature: main characters list and detail screen</span>
+<span class="labels"><span>work-type:feature</span><span>announced</span></span>
+</div>
+</div>
+<div class="story">
+<p class="gist">LOTR-2 is a real ticket for a new feature. CS hears about it first.</p>
+<p class="hint">Select any step on the road above.</p>
+<details class="scroll"><summary>More</summary>
+<p>It adds the main characters list and detail screen. The Assigned Engineer created it on December 4, 2026. It builds on LOTR-1's data for 12 main characters from The One API. All times are UTC.</p>
+</details>
+</div>
+</div>
+</article>
+
+<article class="beat" id="scope" data-cards="scope" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip person">Assigned Engineer</span><span class="chip jira">To Do</span><span class="chip when">December 4</span></p>
+<h2>Scope and plan</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-list" aria-hidden="true">
+<p class="scene-title">LOTR-2 description</p>
+<ul>
+<li style="--n: 0">Goal</li>
+<li style="--n: 1">Acceptance criteria</li>
+<li style="--n: 2">Judgment calls</li>
+<li style="--n: 3">Feature flag</li>
+<li style="--n: 4">Metrics</li>
+<li style="--n: 5">Rollback</li>
+<li style="--n: 6">Proof</li>
+</ul>
+</div>
+<div class="story">
+<p class="gist">The Assigned Engineer writes the plan in the ticket description. Later steps read it.</p>
+<details class="scroll"><summary>More</summary>
+<p>LOTR-2's final description:</p>
+<ul>
+<li><strong>Goal:</strong> "Users can browse the main characters and read a short summary of each one."</li>
+<li><strong>Acceptance criteria:</strong> the 12 characters in LOTR-1's order, a detail screen at <code>/characters/[id]</code> (name, race, summary of 2 to 3 sentences), a "Character not found" screen, and a unit test that fails when data and summaries don't match.</li>
+<li><strong>Judgment calls (decided):</strong> data from LOTR-1, plain lists, no search or filters.</li>
+<li><strong>Feature flag:</strong> <code>characters-list</code>, default off. Off hides the Characters link on home. Removal date: 2027-01-31.</li>
+<li><strong>Metrics:</strong> RUM views of the Characters and detail screens. Guardrails: errors and crashes on them.</li>
+<li><strong>Rollback:</strong> turn the flag off.</li>
+<li><strong>Proof:</strong> "A video on an iOS simulator: home, Characters list, one character's detail, back."</li>
+</ul>
+<p class="read-more">Exact rules: <a href="flow-reference.html#statuses">Jira statuses</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="first-ticket.html#the-description-is-the-plan">The description is the whole plan</a> <a href="first-ticket.html#work-types">What comes in</a></p>
+</article>
+
+<article class="beat" id="revise" data-cards="revise" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip agent">Coach</span><span class="chip jira">Peer review</span><span class="chip when">December 4, 23:37 to December 5, 00:06</span></p>
+<h2>Revise plan: the Coach asks before anyone builds</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-chat" aria-hidden="true">
+<p class="bubble agent" style="--n: 0">4 questions: which 12 characters, who writes the summaries…</p>
+<p class="bubble person" style="--n: 1">Answered in a comment.</p>
+<p class="bubble agent" style="--n: 2">Summary length: 2 to 3 sentences, or 1 or 2?</p>
+<p class="bubble person" style="--n: 3">Fixed in the description.</p>
+<p class="bubble agent done" style="--n: 4">Plan ready for Build ✓</p>
+</div>
+<div class="story">
+<p class="gist">The Coach asks questions until the Builder can work alone from the plan.</p>
+<details class="scroll"><summary>More</summary>
+<p>The first plan had a list with only one example character. The Coach asked four questions:</p>
+<figure class="evidence" data-who="Coach" data-kind="agent">
+<blockquote>1. Which 12 characters go in the list, in what order, and what race label does each one get? The ticket gives only one example (Frodo Baggins, Hobbit). Some labels need a decision, for example "Man" or "Human" for Aragorn, and "Wizard" or "Maia" for Gandalf. Without the list, the Builder has to choose the content alone.</blockquote>
+<figcaption>[Coach] on LOTR-2, December 4, 23:37, question 1 of 4. The others asked who writes the summaries, the data shape, and what happens on an unknown id or with the flag off.</figcaption>
+</figure>
+<p>The Assigned Engineer answered in a comment at 23:51. The next round caught a conflict:</p>
+<figure class="evidence" data-who="Coach" data-kind="agent">
+<blockquote>1. Summary length. The acceptance criteria in the description say "a summary of 2 to 3 sentences". Your answer to question 2 says "one or two sentences each". Which one is right? The Builder writes the text and the reviewers check it against the criteria, so both need the same rule. Please also update the description so it matches.</blockquote>
+<figcaption>[Coach] on LOTR-2, December 5, 00:01, question 1 of 4.</figcaption>
+</figure>
+<p>The Assigned Engineer then changed the description, and five minutes later the plan was ready.</p>
+<figure class="evidence" data-who="Coach" data-kind="agent">
+<blockquote>PR plan, in merge order:
+1. Add src/lore/main-character-summaries.ts with the 12 draft summaries (2 to 3 sentences each) and the unit test that fails when the ids in mainCharacters and characterSummaries do not match. No screens yet.
+2. Add the characters-list flag (default off), the Characters list screen, the Characters link on the home screen, and the redirect to home when the flag is off.
+3. Add the detail screen at /characters/[id] (name, race, then summary), the "Character not found" screen with a link back to the list, and the redirect to home when the flag is off.</blockquote>
+<figcaption>[Coach] "Plan ready for Build." on LOTR-2, December 5, 00:06. It also listed risks for the reviewers, like "The demo video shows only the happy path."</figcaption>
+</figure>
+<p class="aside">Answer in the description. Comments are only for discussion.</p>
+<p class="read-more">Exact rules: <a href="flow-reference.html#sequence">the sequence</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="first-ticket.html#what-the-coach-checks">What the Coach checks</a> <a href="the-agents.html#the-fellowship">The fellowship</a></p>
+</article>
+
+<article class="beat" id="build" data-cards="build" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip agent">Build lead and Builder</span><span class="chip jira">Building</span><span class="chip when">December 5, 3 PRs</span></p>
+<h2>Build: one session per PR</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-tests" aria-hidden="true">
+<p class="scene-title">Tests first, then the code</p>
+<ul>
+<li style="--n: 0">summaries match the data</li>
+<li style="--n: 1">list shows 12 characters</li>
+<li style="--n: 2">flag off hides the link</li>
+</ul>
+</div>
+<div class="story">
+<p class="gist">The Build lead starts one session for each PR. The Builder writes tests first.</p>
+<details class="scroll"><summary>More</summary>
+<p>Each session gets a fresh container: a mistake stays in one place, and tests run as in CI. The Builder also adds the analytics events, and runs the PR gates locally before it pushes.</p>
+<p>LOTR-2 had three PRs:</p>
+<ul>
+<li>#32: the 12 summaries and their test (142 changed lines, no screen).</li>
+<li>#34: the flag, the Characters list and the home link (206 changed lines).</li>
+<li>#36: the detail screen and "Character not found" (232 changed lines).</li>
+</ul>
+<p class="read-more">Exact rules: <a href="flow-reference.html#agents">agents and models</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="the-agents.html#the-fellowship">The fellowship</a> <a href="your-copy-of-the-app.html#the-agents-token">The agents' GitHub token</a></p>
+</article>
+
+<article class="beat" id="agent-review" data-cards="agent-review" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip agent">Reviewer, Adversarial QA and PR gates</span><span class="chip jira">Building</span><span class="chip when">December 5, 00:57 to 13:08</span></p>
+<h2>Agent review: no agent checks its own work</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-gates" aria-hidden="true">
+<p class="scene-title">PR gates</p>
+<ul>
+<li style="--n: 0">typecheck</li>
+<li style="--n: 1">lint</li>
+<li style="--n: 2">test</li>
+<li style="--n: 3">expo-doctor</li>
+<li style="--n: 4">vulnerable-packages</li>
+</ul>
+<p class="bug">🐞 Back bug found on a device</p>
+</div>
+<div class="story">
+<p class="gist">The Reviewer checks each diff against the plan. Adversarial QA tries to break it.</p>
+<div class="evidence-row">
+<figure class="evidence">
+<img src="images/lotr-2-back-bug.png" alt="iPhone screen showing 'Character not found' again after going back from the Characters list. The back button is labeled Sauron." width="402" height="874" loading="lazy">
+<figcaption>The bug, found by Adversarial QA on PR #36, before the fix.</figcaption>
+</figure>
+<figure class="evidence">
+<img src="images/lotr-2-not-found.png" alt="iPhone screen with the text 'Character not found' and a 'Back to Characters' link." width="402" height="874" loading="lazy">
+<figcaption>"Character not found", after the fix.</figcaption>
+</figure>
+</div>
+<details class="scroll"><summary>More</summary>
+<p>On PR #34, the Reviewer found that the "cannot read flags" tests passed only because of an earlier test:</p>
+<figure class="evidence" data-who="Reviewer" data-kind="agent">
+<blockquote>As written, no test fails if someone flips the default to true.</blockquote>
+<figcaption>[Reviewer] on PR #34, December 5, 00:57, a must-fix finding.</figcaption>
+</figure>
+<p>After the fix, the Reviewer broke the code on purpose to check it:</p>
+<figure class="evidence" data-who="Reviewer" data-kind="agent">
+<blockquote>I set the default in characters-list-flag.ts:6 to true ... 2 of 10 tests now fail</blockquote>
+<figcaption>[Reviewer] on PR #34, December 5, 01:12, round 2: "no must-fix findings".</figcaption>
+</figure>
+<p>On PR #36, the Reviewer found a navigation bug, and Adversarial QA confirmed it on a device. After a direct link to an unknown character, "Back to Characters" opened a new screen, so the back button returned to "Character not found".</p>
+<figure class="evidence" data-who="Adversarial QA" data-kind="agent">
+<blockquote>__proto__, constructor, an encoded &lt;script&gt; string and a 3000-character id all show "Character not found" with no crash.</blockquote>
+<figcaption>[Adversarial QA] on PR #36, December 5, 13:08.</figcaption>
+</figure>
+<p>The Build lead checks each finding and sends only the real ones to the Builder. On PR #36, the fix was covered by tests, but not run again on a device. The Risk classifier said so.</p>
+<p class="read-more">Exact rules: <a href="flow-reference.html#sequence">the sequence</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="your-copy-of-the-app.html#the-repository-rules">The repository rules</a> <a href="expo.html#cloud-simulators">Cloud simulators</a></p>
+</article>
+
+<article class="beat" id="prove" data-cards="prove" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip agent">Adversarial QA</span><span class="chip jira">Building</span><span class="chip when">December 5</span></p>
+<h2>Prove: a reviewer can trust the change without running it</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-phone" aria-hidden="true">
+<div class="phone">
+<span class="rec">REC</span>
+<div class="screen home"><b>Middle-earth Lore</b><i>Characters ›</i></div>
+<div class="screen list"><b>Characters</b><i></i><i></i><i></i><i></i><i></i></div>
+<div class="screen detail"><b>Gandalf</b><span>Maiar</span><i></i><i></i><i></i></div>
+</div>
+</div>
+<div class="story">
+<p class="gist">Adversarial QA records a demo on a cloud iPhone, following the Proof section.</p>
+<div class="evidence-row">
+<figure class="evidence">
+<img src="images/lotr-2-home-flag-on.png" alt="iPhone home screen of Middle-earth Lore with a new Characters link." width="402" height="874" loading="lazy">
+<figcaption>Home with the flag on (PR #34).</figcaption>
+</figure>
+<figure class="evidence">
+<img src="images/lotr-2-characters-list.png" alt="iPhone Characters list with 12 rows, from Frodo Baggins, Hobbit, to Sauron, Maiar." width="402" height="874" loading="lazy">
+<figcaption>The Characters list (PR #34).</figcaption>
+</figure>
+<figure class="evidence">
+<img src="images/lotr-2-detail-gandalf.png" alt="iPhone detail screen for Gandalf: the name, Maiar, then a three-sentence summary." width="402" height="874" loading="lazy">
+<figcaption>Gandalf's detail screen (PR #36).</figcaption>
+</figure>
+</div>
+<details class="scroll"><summary>More</summary>
+<p>The demo runs with the flag on, and the PR links the videos and screenshots. The report also says what it could not test, and why.</p>
+<p>PR #32 changed no screen, so its proof was a test run: the summaries test passed, failed when Frodo's id changed, then passed again.</p>
+<p class="read-more">Exact rules: <a href="flow-reference.html#device-proof">device proof</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="expo.html#cloud-simulators">Cloud simulators</a> <a href="expo.html#build-profiles">The build profiles</a></p>
+</article>
+
+<article class="beat" id="risk" data-cards="risk" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip agent">Risk classifier</span><span class="chip jira">Building</span><span class="chip when">December 5, 00:44 to 01:40</span></p>
+<h2>Weighing the risk</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-gauge" aria-hidden="true">
+<svg viewBox="0 -14 200 134">
+<path class="arc low" d="M20 100 A80 80 0 0 1 60 31"/>
+<path class="arc medium" d="M64 29 A80 80 0 0 1 136 29"/>
+<path class="arc high" d="M140 31 A80 80 0 0 1 180 100"/>
+<g class="needle"><line x1="100" y1="100" x2="100" y2="34"/><circle cx="100" cy="100" r="7"/></g>
+<text x="24" y="116">low</text><text x="100" y="0" text-anchor="middle">medium</text><text x="176" y="116" text-anchor="end">high</text>
+</svg>
+<p class="scene-title">PR #32: low, then medium</p>
+</div>
+<div class="story">
+<p class="gist">The Risk classifier rates the risk of each PR. The rating tells the reviewer how closely to read it.</p>
+<details class="scroll"><summary>More</summary>
+<p><strong>PR #32</strong> changed no screen and was first rated low. One minute later, the classifier changed its rating:</p>
+<figure class="evidence" data-who="Risk classifier" data-kind="agent">
+<blockquote>With risk:low, the PR could merge with no human reading the text. ... Medium only holds the PR for the wording approval.</blockquote>
+<figcaption>[Risk classifier] on PR #32, December 5, 00:44. The plan said the Assigned Engineer approves the wording of the 12 summaries.</figcaption>
+</figure>
+<p><strong>PR #34</strong> was rated medium:</p>
+<figure class="evidence" data-who="Risk classifier" data-kind="agent">
+<blockquote>Not fully behind the flag: with characters-list off, a direct link to /characters still runs new code.</blockquote>
+<figcaption>[Risk classifier] on PR #34, December 5, 01:40.</figcaption>
+</figure>
+<p><strong>PR #36</strong> was rated low: everything new was behind the flag, 22 new tests covered it, and the one should-fix was fixed and tested.</p>
+<p class="read-more">Exact rules: <a href="flow-reference.html#sequence">the sequence</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="the-agents.html#the-fellowship">The fellowship</a></p>
+</article>
+
+<article class="beat" id="review" data-cards="review" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip person">Assigned Engineer</span><span class="chip jira">Building</span><span class="chip when">December 5, overnight</span></p>
+<h2>Review: a person reads what needs a person</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-wait" aria-hidden="true">
+<p class="scene-title">Flow dashboard</p>
+<p class="wait-head">Waiting for a person</p>
+<p class="wait-row"><span class="dot"></span>PR #34 <span class="risk">risk:medium</span></p>
+<p class="clock">🕰 about 11 hours</p>
+</div>
+<div class="story">
+<p class="gist">The Assigned Engineer reviews code and demo, then merges or asks for changes.</p>
+<details class="scroll"><summary>More</summary>
+<p>PR #32 was merged 3 minutes after it was ready. PR #34 waited overnight, about 11 hours.</p>
+<p class="read-more">Exact rules: <a href="flow-reference.html#sequence">the sequence</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="your-copy-of-the-app.html#the-repository-rules">The repository rules</a></p>
+</article>
+
+<article class="beat" id="merge" data-cards="merge" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip person">Assigned Engineer</span><span class="chip jira">Building, then Merged</span><span class="chip when">December 5, 13:21 to 14:00</span></p>
+<h2>Merge, and a stuck branch</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-branch" aria-hidden="true">
+<svg viewBox="0 0 240 110">
+<line class="main" x1="10" y1="80" x2="230" y2="80"/>
+<path class="branch" d="M40 80 C60 30 80 30 100 30 L150 30 C170 30 180 80 200 80"/>
+<circle class="commit" cx="40" cy="80" r="6"/><circle class="commit c1" cx="100" cy="30" r="6"/><circle class="commit c2" cx="150" cy="30" r="6"/><circle class="commit merged" cx="200" cy="80" r="8"/>
+<text x="10" y="102">main</text><text x="100" y="16" text-anchor="middle">PR #36</text>
+</svg>
+</div>
+<div class="story">
+<p class="gist">The Assigned Engineer merges every PR. GitHub blocks the agents from merging.</p>
+<details class="scroll"><summary>More</summary>
+<p>After PR #34 merged, the Releaser created the flag in Datadog, off:</p>
+<figure class="evidence" data-who="Releaser" data-kind="agent">
+<blockquote>Feature flag step done: characters-list is created in Datadog, off.</blockquote>
+<figcaption>[Releaser] on LOTR-2, December 5, 13:21.</figcaption>
+</figure>
+<p>At the time, the Releaser also merged low-risk PRs, and it got stuck on PR #36:</p>
+<figure class="evidence" data-who="Releaser" data-kind="agent">
+<blockquote>Stuck: PR #36 cannot merge, because GitHub requires the branch lotr-2/pr3-character-detail to be up to date with main, and it is behind main.</blockquote>
+<figcaption>[Releaser] on LOTR-2, December 5, 13:26. It had checked every merge condition, and it does not change code or use the admin bypass.</figcaption>
+</figure>
+<p>A person updated the branch from <code>main</code>, the gates passed again, and the Releaser merged PR #36 at 13:56. At 14:00, the ticket moved to Merged.</p>
+<p>Agents no longer merge any PR, whatever its risk: only a person merges.</p>
+<p class="read-more">Exact rules: <a href="flow-reference.html#sequence">the sequence</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="the-agents.html#the-dispatcher">The Dispatcher moves each ticket</a> <a href="your-copy-of-the-app.html#the-repository-rules">The repository rules</a></p>
+</article>
+
+<article class="beat" id="store" data-cards="store" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip agent">Releaser</span><span class="chip jira">Merged</span><span class="chip when">December 5, 14:06</span></p>
+<h2>Merged is not released</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-gates scene-smoke" aria-hidden="true">
+<p class="scene-title">Smoke run: release build of main</p>
+<ul>
+<li style="--n: 0">Android release build</li>
+<li style="--n: 1">The app starts</li>
+<li style="--n: 2">Maestro flows pass</li>
+</ul>
+</div>
+<div class="story">
+<p class="gist">After the last merge, the Releaser runs the release steps. The flag stays off.</p>
+<details class="scroll"><summary>More</summary>
+<p>The POC app is never published, so the store review is simulated. A real app needs Apple Developer and Google Play Console accounts: see <a href="before-production.html">"Beyond the POC"</a>.</p>
+<p>LOTR-2 had no smoke run. We added it later the same day.</p>
+<p class="read-more">Exact rules: <a href="flow-reference.html#smoke-run">the smoke run</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="expo.html#build-profiles">The build profiles</a> <a href="tester-releases.html">Tester releases</a></p>
+</article>
+
+<article class="beat" id="brief" data-cards="brief" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip agent">Releaser</span><span class="chip jira">Merged</span><span class="chip when">December 5, 14:06</span></p>
+<h2>Brief CS</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-note" aria-hidden="true">
+<p class="scene-title">To: CS</p>
+<p class="typed" style="--n: 0">You can now browse the main</p>
+<p class="typed" style="--n: 1">characters of Middle-earth.</p>
+<p class="typed" style="--n: 2">Open "Characters" from home.</p>
+</div>
+<div class="story">
+<p class="gist">For an announced change, the Releaser writes a release note and CS brief.</p>
+<details class="scroll"><summary>More</summary>
+<figure class="evidence" data-who="Releaser" data-kind="agent">
+<blockquote>Release note
+You can now browse the main characters of Middle-earth. Open "Characters" from the home screen to see 12 characters with their name and race. Tap a character to read a short summary about them.
+
+How CS can tell it is on: the home screen shows a "Characters" link. When the flag is off, there is no link, and links to the Characters or detail pages go back to the home screen.</blockquote>
+<figcaption>[Releaser] "Merged step for LOTR-2", December 5, 14:06. The brief also says what changes, who sees it and when, and links the demos.</figcaption>
+</figure>
+<p class="read-more">Exact rules: <a href="flow-reference.html#sequence">the sequence</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="the-agents.html#the-fellowship">The fellowship</a></p>
+</article>
+
+<article class="beat" id="go" data-cards="go" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip person">Assigned Engineer</span><span class="chip jira">Merged, then On Production</span><span class="chip when">December 5, about 14:16</span></p>
+<h2>Go for release: a person decides</h2>
+</header>
+<div class="beat-body">
+<div class="story">
+<p class="gist">The Assigned Engineer moves an announced ticket to On Production when users may see it.</p>
+<details class="scroll"><summary>More</summary>
+<p>Nothing behind a flag reaches users before this step. For LOTR-2, it came about 10 minutes after the CS brief.</p>
+<p class="read-more">Exact rules: <a href="flow-reference.html#statuses">Jira statuses</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="accounts-and-keys.html#jira">Jira</a></p>
+</article>
+
+<article class="beat" id="gradual" data-cards="gradual" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip agent">Releaser</span><span class="chip jira">On Production</span><span class="chip when">December 5, 14:16 to 16:16</span></p>
+<h2>A few users at first</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-dots" aria-hidden="true">
+<p class="scene-title">Users with the flag on</p>
+<div class="dots">
+<i class="s1"></i><i class="s2"></i><i class="s2"></i><i class="s3"></i><i class="s2"></i><i class="s3"></i><i class="s2"></i><i class="s3"></i><i class="s3"></i><i class="s2"></i>
+<i class="s3"></i><i class="s2"></i><i class="s3"></i><i class="s1"></i><i class="s3"></i><i class="s2"></i><i class="s3"></i><i class="s3"></i><i class="s2"></i><i class="s3"></i>
+</div>
+<p class="steps-row"><span class="s1">10%</span><span class="s2">50%</span><span class="s3">100%</span></p>
+</div>
+<div class="story">
+<p class="gist">The Releaser turns the flag on for a few users first, then more.</p>
+<details class="scroll"><summary>More</summary>
+<figure class="evidence" data-who="Releaser" data-kind="agent">
+<blockquote>Plan: risk:medium (from PR #32 and PR #34), so 10%, then 50%, then 100%, one hour per step.
+The flag is on in "POC Mobile". The canary rule "Gradual release" (key gradual-release-characters-list) serves the on variant to a growing share of users. The other users get off, the old behavior.</blockquote>
+<figcaption>[Releaser] "Gradual release started", December 5, 14:16.</figcaption>
+</figure>
+<p>If the app cannot read a flag, it uses the old behavior. Every hour, the Releaser asks "is it broken?":</p>
+<figure class="evidence" data-who="Releaser" data-kind="agent">
+<blockquote>- Errors on the Characters screen (characters/index) and the detail screen (characters/[id]): 0 before, 0 after.
+- Crashes on those screens: 0 before, 0 after.
+- Errors and crashes in the whole app: 0 before, 0 after.
+
+The guardrails did not get worse, so the rollout goes on. The numbers are very small, so they cannot show much yet. I will check again at the next step.</blockquote>
+<figcaption>[Releaser] "Gradual release at 50%", December 5, 15:21.</figcaption>
+</figure>
+<p>LOTR-2's rollout:</p>
+<ul>
+<li>14:16: 10% of users.</li>
+<li>15:16: 50% of users.</li>
+<li>16:16: 100% of users.</li>
+</ul>
+<p class="read-more">The rollout plan for each risk level is in <a href="flow-reference.html#sequence">the sequence</a> of the Flow reference (select the gradual release step).</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="accounts-and-keys.html#datadog">Datadog</a></p>
+</article>
+
+<article class="beat" id="measure" data-cards="measure" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip agent">Releaser</span><span class="chip jira">On Production</span><span class="chip when">December 5, 18:01</span></p>
+<h2>Measure: is it better?</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-bars" aria-hidden="true">
+<p class="scene-title">RUM views, Characters screen</p>
+<div class="bars">
+<span class="bar before" style="--h: 11"><b>11</b></span>
+<span class="bar after" style="--h: 13"><b>13</b></span>
+</div>
+<p class="bar-labels"><span>before</span><span>after</span></p>
+<p class="small">Too few users to conclude</p>
+</div>
+<div class="story">
+<p class="gist">Is it better? The Releaser measures the plan's metrics and comments the results.</p>
+<details class="scroll"><summary>More</summary>
+<figure class="evidence" data-who="Releaser" data-kind="agent">
+<blockquote>Metric: RUM views of the Characters and detail screens
+- Before: characters/index 11, characters/[id] 26. These came before the flag was on, so they are most likely from QA and demo runs.
+- After, whole rollout: characters/index 13, characters/[id] 5.
+- Views that carry the flag value, after the start: 8 with characters-list = on, 4 with characters-list = off. All 8 views with on came while at 100%.
+
+The POC app gets very little traffic, so these numbers are small. They cannot show much. I did not guess any number.</blockquote>
+<figcaption>[Releaser] "Measure and Full release", December 5, 18:01. The guardrails stayed at 0 errors and 0 crashes, before and after.</figcaption>
+</figure>
+<p class="read-more">Exact rules: <a href="flow-reference.html#sequence">the sequence</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="accounts-and-keys.html#datadog">Datadog</a></p>
+</article>
+
+<article class="beat" id="full" data-cards="full" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip agent">Releaser</span><span class="chip dispatcher">Dispatcher</span><span class="chip jira">Done</span><span class="chip when">December 5, 18:01</span></p>
+<h2>Full release: everyone, at last</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-board" aria-hidden="true">
+<div class="columns"><span>On Production</span><span>Done</span></div>
+<p class="moving-ticket">LOTR-2</p>
+<p class="small">3 h 45 min after the rollout started</p>
+</div>
+<div class="story">
+<p class="gist">The flag stays on for everyone, and the ticket moves to Done.</p>
+<details class="scroll"><summary>More</summary>
+<p>LOTR-2 went to Done at 18:01, less than a day after its plan was ready.</p>
+<p class="read-more">Exact rules: <a href="flow-reference.html#dispatcher-rules">Dispatcher rules</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="the-agents.html#the-dispatcher">The Dispatcher moves each ticket</a></p>
+</article>
+
+<article class="beat" id="cleanup" data-cards="cleanup" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip dispatcher">Dispatcher</span><span class="chip jira">To Do</span><span class="chip when">December 5, 18:05</span></p>
+<h2>Clean up the flag</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-board scene-new-ticket" aria-hidden="true">
+<div class="columns"><span>To Do</span></div>
+<p class="moving-ticket">LOTR-18</p>
+<p class="labels"><span>work-type:refactor</span><span>silent</span></p>
+</div>
+<div class="story">
+<p class="gist">The Dispatcher creates a ticket to remove the flag.</p>
+<details class="scroll"><summary>More</summary>
+<p>Every flag left in the code keeps an old code path alive. So the Releaser's last comment ends with one line:</p>
+<figure class="evidence" data-who="Releaser" data-kind="agent">
+<blockquote>Flag cleanup: characters-list, removal date 2027-01-31.</blockquote>
+<figcaption>[Releaser] on LOTR-2, December 5, 18:01.</figcaption>
+</figure>
+<p>At 18:05, the Dispatcher created LOTR-18, "Remove the feature flag characters-list". A person moves it to Peer review to start it. The flag stays until the old app versions that need it are gone.</p>
+<p class="read-more">Exact rules: <a href="flow-reference.html#sequence">the sequence</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="the-agents.html#the-dispatcher">The Dispatcher moves each ticket</a></p>
+</article>
+
+<article class="beat" id="watch" data-cards="watch" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip person">Owning team</span><span class="chip when">After release</span></p>
+<h2>Watch and maintain</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-pulse" aria-hidden="true">
+<p class="scene-title">Datadog RUM</p>
+<svg viewBox="0 0 240 70"><path d="M0 40 L60 40 L72 40 L80 14 L90 62 L98 30 L106 40 L170 40 L178 22 L186 52 L194 40 L240 40"/></svg>
+</div>
+<div class="story">
+<p class="gist">The owning team watches the app in Datadog RUM. People stay responsible.</p>
+<details class="scroll"><summary>More</summary>
+<p>Expo Router screens are tracked as views. Crashes come with symbols from EAS builds, so stack traces are readable. The team also tracks the old app versions still in use.</p>
+<p>An agent that investigates alerts is not in the POC yet.</p>
+<p class="read-more">Read more: <a href="flow-reference.html#cost-per-ticket">cost per ticket</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="accounts-and-keys.html#datadog">Datadog</a></p>
+</article>
+
+<article class="beat" id="stuck" data-cards="revise build agent-review prove risk merge store brief gradual measure full" data-vignettes="remove-stuck" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip">When things go wrong</span><span class="chip person">A person unblocks</span></p>
+<h2>A person unblocks a stuck ticket</h2>
+</header>
+<div class="beat-body">
+<div class="story">
+<p class="gist">Fix the cause, comment on the ticket, then remove the agent-stuck label.</p>
+<details class="scroll"><summary>More</summary>
+<p>LOTR-2 was stuck three times. The first was the out of date branch in <a href="#merge">Merge</a>. The other two came during the rollout:</p>
+<figure class="evidence" data-who="Dispatcher" data-kind="dispatcher">
+<blockquote>Stuck: The check-rollout step already ran twice without moving the ticket.
+Fix the cause, then remove the agent-stuck label.</blockquote>
+<figcaption>[Dispatcher] on LOTR-2, December 5, 17:30, and the same text at 17:50.</figcaption>
+</figure>
+<p>First cause: each hourly check counted as a try, so two healthy checks looked like a stuck step. Second cause: the permission check refused the Releaser's Jira call to create the cleanup task. Both were fixed the same afternoon (PR #62 and PR #70). Then the Assigned Engineer commented:</p>
+<figure class="evidence" data-who="Assigned Engineer" data-kind="person">
+<blockquote>Fixed the cause: the Releaser no longer creates the flag cleanup task itself (its Jira call was refused by the safety check). The Dispatcher creates it from the Releaser's "Flag cleanup:" line (PR #70). Retrying the closing check.</blockquote>
+<figcaption>Assigned Engineer on LOTR-2, December 5, 17:58.</figcaption>
+</figure>
+<p class="aside">Put each fix in the Dispatcher's code or an agent's instructions, through a reviewed PR.</p>
+<p class="read-more">Read more: <a href="flow-reference.html#dispatcher-rules">Dispatcher rules</a> in the Flow reference.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="the-agents.html#lessons">Lessons from the first run</a></p>
+</article>
+
+<article class="beat" id="rollback" data-cards="gradual watch" data-edges="guardrail" hidden>
+<header class="beat-head">
+<p class="chips"><span class="chip">When things go wrong</span></p>
+<h2>Rollback paths</h2>
+</header>
+<div class="beat-body">
+<div class="scene scene-switch" aria-hidden="true">
+<p class="scene-title">characters-list</p>
+<svg class="lantern" viewBox="0 0 60 90"><circle class="lantern-glow" cx="30" cy="48" r="40"/><path class="lantern-cap" d="M20 30 Q30 8 40 30 M26 14 Q30 2 34 14"/><path class="lantern-body" d="M18 30 L42 30 L47 52 Q44 74 30 80 Q16 74 13 52 Z"/><path class="lantern-flame" d="M30 40 Q40 54 30 70 Q20 54 30 40 Z"/></svg>
+<p class="small">Flag off: back to the old behavior, in minutes</p>
+</div>
+<div class="story">
+<p class="gist">Every change has a way back. The fastest: turn the flag off.</p>
+<details class="scroll"><summary>More</summary>
+<p>The way back is chosen in Scope and plan. Use the fastest one first, then fix the cause in a follow-up PR.</p>
+<ul>
+<li>Behind a flag: stop the rollout and turn the flag off in Datadog, in minutes.</li>
+<li>No flag: publish the previous over-the-air update again, then a revert PR through the same flow. EAS Update is not set up in the POC yet, so only the revert PR works today.</li>
+<li>Native code outside a flag: fix it in the next store build.</li>
+<li>Broken old versions: a forced-update rule, as a last resort.</li>
+</ul>
+<p>A store build cannot be taken back from users' phones. So put native changes behind a remote flag when possible.</p>
+</details>
+</div>
+</div>
+<p class="set-up">Set it up: <a href="accounts-and-keys.html#datadog">Datadog</a> <a href="first-ticket.html#the-description-is-the-plan">The description is the whole plan</a></p>
+</article>

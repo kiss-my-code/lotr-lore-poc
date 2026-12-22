@@ -1,0 +1,23 @@
+name: lotr-build
+config:
+  type: cloud
+  packages:
+    type: packages
+    apt: [gh, jq]
+  networking:
+    type: limited
+    allow_package_managers: true
+    allowed_hosts:
+      - api.atlassian.com
+      - api.github.com
+      - github.com
+      - uploads.github.com
+      - api.expo.dev
+      - expo.dev
+      - "*.on.expo.app"
+      - "*.simulator.exposession.com"
+      - docs.expo.dev
+      - docs.datadoghq.com
+      - reactnative.dev
+      - openfeature.dev
+      - the-one-api.dev

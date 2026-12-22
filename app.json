@@ -1,0 +1,66 @@
+{
+  "expo": {
+    "name": "Middle-earth Lore",
+    "slug": "lotr-lore-poc",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/app-icon/icon.png",
+    "scheme": "lotrlorepoc",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/images/app-icon/icon.png",
+      "bundleIdentifier": "com.kissmycode.lotrlorepoc"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#2B2118",
+        "foregroundImage": "./assets/images/app-icon/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/app-icon/android-icon-background.png",
+        "monochromeImage": "./assets/images/app-icon/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.kissmycode.lotrlorepoc"
+    },
+    "web": {
+      "output": "server",
+      "favicon": "./assets/images/app-icon/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#2B2118",
+          "image": "./assets/images/app-icon/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      [
+        "expo-datadog",
+        {
+          "errorTracking": {
+            "iosDsyms": true,
+            "iosSourcemaps": true,
+            "androidSourcemaps": true,
+            "androidProguardMappingFiles": false
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "e363924e-ff88-419a-a824-9068e1498e08"
+      }
+    },
+    "owner": "na-d-ias-demos"
+  }
+}

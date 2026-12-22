@@ -1,0 +1,68 @@
+<section>
+<h2 id="what-you-need">What you need</h2>
+<p class="gist">You need a Mac, four command line tools, Node and npm.</p>
+<details class="scroll"><summary>More</summary>
+<p>You need a Mac with Homebrew and git, and read access to <code>kiss-my-code/lotr-lore-poc</code>.</p>
+<p>The four tools:</p>
+<ul>
+<li><code>ant</code> (Anthropic CLI): creates the agents, environments and vaults.</li>
+<li><code>gh</code> (GitHub CLI): creates the repository and its rules.</li>
+<li><code>acli</code> (Atlassian CLI): reads and writes Jira tickets.</li>
+<li><code>jq</code>: reads JSON in the scripts.</li>
+</ul>
+<p>The app needs Node 24.15 or newer and npm 12. With npm 11 on macOS, the lockfile loses the optional <code>fsevents</code> entry, and <code>npm ci</code> fails on Linux.</p>
+</details>
+</section>
+
+<section>
+<h2 id="known-traps">Known traps</h2>
+<p class="gist">Check your Node version and your GitHub account first.</p>
+<details class="scroll"><summary>More</summary>
+<ul>
+<li>Old default Node: <code>npm</code> commands fail with "Not compatible with your version of node/npm". Run <code>nvm use 24</code> in the project folder, in each new terminal.</li>
+<li>Global npm registry on CodeArtifact: run npm from the repository folder. Its <code>.npmrc</code> uses the public registry.</li>
+<li>Permission errors in <code>~/.npm</code>: set <code>npm_config_cache</code> to another folder.</li>
+<li>Check that <code>gh</code> uses the account that can read <code>kiss-my-code/lotr-lore-poc</code>.</li>
+</ul>
+</details>
+</section>
+
+<section class="your-turn" aria-labelledby="your-turn">
+<h2 id="your-turn">Your turn</h2>
+<p>About 5 minutes.</p>
+<ol class="steps">
+<li data-where="terminal">
+<p class="do">Get this repository's scripts:</p>
+<pre class="shell"><code>git clone --depth 1 https://github.com/kiss-my-code/lotr-lore-poc.git</code></pre>
+</li>
+<li data-where="terminal">
+<p class="do">Run the install script.</p>
+<pre class="shell"><code>lotr-lore-poc/agentic-flow/scripts/install-tools.sh</code></pre>
+<details class="scroll"><summary>More</summary>
+<p>It installs missing tools with Homebrew (<a href="https://developer.atlassian.com/cloud/acli/guides/install-macos/">Atlassian docs for <code>acli</code></a>).</p>
+</details>
+</li>
+<li data-where="terminal">
+<p class="do">Install Node and npm if needed:</p>
+<pre class="shell"><code>nvm install 24
+npm install -g npm@12</code></pre>
+</li>
+<li data-where="terminal">
+<p class="do">Run the login commands. For <code>ant</code>, select the project's workspace.</p>
+<pre class="shell"><code>ant auth login
+gh auth login
+gh auth setup-git
+acli jira auth login
+npx eas-cli@latest login</code></pre>
+<details class="scroll"><summary>More</summary>
+<p>The install script prints the same commands at the end. <code>gh auth setup-git</code> lets git clone the private template repository.</p>
+</details>
+</li>
+<li data-where="terminal">
+<p class="do">Optional: add the Claude Code Expo plugin.</p>
+<details class="scroll"><summary>More</summary>
+<p>Then log in to its MCP server with <code>/mcp</code> in an interactive session.</p>
+</details>
+</li>
+</ol>
+</section>
