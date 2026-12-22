@@ -34,27 +34,7 @@ jobs:
         run: node --test gh-pages/*.test.mjs
 
       - name: Build the site
-        run: node gh-pages/build.mjs _build
-
-      - name: Encrypt the pages
-        env:
-          STATICRYPT_PASSWORD: ${{ secrets.GH_PAGES_PASSWORD }}
-        run: |
-          if [ -z "$STATICRYPT_PASSWORD" ]; then
-            echo "::error::Add the GH_PAGES_PASSWORD repository secret."
-            exit 1
-          fi
-          npx --yes staticrypt@3.5.4 _build/*.html \
-            --directory _site \
-            --config gh-pages/.staticrypt.json \
-            --template gh-pages/staticrypt-template.html \
-            --short \
-            --template-title "Middle-earth Lore" \
-            --template-instructions "Ask the project owner for the password." \
-            --template-button "Open" \
-            --template-color-primary "#8A6116" \
-            --template-color-secondary "#F4E9D0"
-          cp -R _build/style.css _build/site.js _build/flow.js _build/fonts _site/
+        run: node gh-pages/build.mjs _site
 
       - uses: actions/configure-pages@v5
 

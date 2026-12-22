@@ -49,7 +49,6 @@ const layout = ({ title, current, body, scripts = [] }) => `<!doctype html>
 <script>${COLOR_SCHEME_SCRIPT}</script>
 <meta name="theme-color" content="#1F1812">
 <title>${escapeHtml(pageTitle(title))}</title>
-<style>body{visibility:hidden}</style>
 <link rel="stylesheet" href="style.css">
 <script src="site.js" defer></script>
 ${scripts.map((script) => `<script src="${script}" defer></script>\n`).join('')}</head>
