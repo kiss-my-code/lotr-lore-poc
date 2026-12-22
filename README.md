@@ -3,7 +3,7 @@
 A small Expo app about Middle-earth lore: characters, books, movies and shows, and a "Which character are you?" quiz.
 
 This repository is a proof of concept for the "Agentic development" flow.
-The story of the flow, the steps to set up the next project, and the flow's exact rules are on the password-protected [docs site](https://kiss-my-code.github.io/lotr-lore-poc/), built from `gh-pages/`.
+The story of the flow, the steps to set up the next project, and the flow's exact rules are on the [docs site](https://kiss-my-code.github.io/lotr-lore-poc/), built from `gh-pages/`.
 
 ## Stack
 

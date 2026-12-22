@@ -60,14 +60,6 @@ describe('the docs site', () => {
     assert.deepEqual(repeated, []);
   });
 
-  test('every page hides its body until the stylesheet shows it', async () => {
-    const css = await readFile(join(outDir, 'style.css'), 'utf8');
-    const notHidden = [...pages].filter(([, html]) => !html.includes('<style>body{visibility:hidden}</style>')).map(([name]) => name);
-
-    assert.deepEqual(notHidden, []);
-    assert.match(css, /^body \{[^}]*visibility: visible;/m);
-  });
-
   test('Previous and Next chain every chapter from the first to the last, and the journey page has none', () => {
     const chapters = numberedChapters();
 
@@ -98,7 +90,7 @@ describe('the docs site', () => {
     assert.deepEqual(mismatches, []);
   });
 
-  test('images are inside the pages, so the password protects them', async () => {
+  test('images are inside the pages', async () => {
     const files = await readdir(outDir, { recursive: true });
 
     assert.deepEqual(files.filter((file) => /\.(gif|jpe?g|png|webp)$/.test(file)), []);
